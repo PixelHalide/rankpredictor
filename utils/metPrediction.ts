@@ -258,7 +258,7 @@ export function predictMETRank(
 
   if (boardBand === 0) {
     throw new Error(
-      "Board percentage below 50. You are not qualified for MET.",
+      "The predictor does not estimate ranks below 50% for its four-subject board input. This is not a MET eligibility decision.",
     );
   }
   const avgScore = ((metMarks / 240) * 100 + boardBand * 10) / 2;
