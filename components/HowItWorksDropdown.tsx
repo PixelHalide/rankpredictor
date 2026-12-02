@@ -17,13 +17,10 @@ const HowItWorksDropdown = () => {
           <div className="overflow-hidden">
             <div className="space-y-6 border-4 border-t-0 border-slate-600 bg-slate-950 p-6 text-white opacity-0 transition-opacity duration-800 ease-out group-open:opacity-100">
               <p className="text-slate-200 font-bold leading-relaxed">
-                In MET 2025, both entrance exam scores and board exam results
-                are considered. To account for varying difficulty levels across
-                different boards, board percentages are normalized into band
-                scores from 0 to 10. This creates a &ldquo;fair&rdquo; system
-                where your final score combines your MET performance with your
-                standardized board exam band. Here&rsquo;s how board
-                percentages are converted to bands:
+                This predictor combines your MET score with a board band based
+                on the four-subject aggregate: Physics, Mathematics, one
+                approved optional subject, and English. The model uses these
+                bands to estimate rank:
               </p>
 
               <ul className="space-y-1 border-2 border-slate-600 bg-slate-900/60 p-4 text-sm font-bold text-slate-200">
@@ -33,7 +30,9 @@ const HowItWorksDropdown = () => {
                 <li>80–84.99%: Band 7</li>
                 <li>...</li>
                 <li>50–54.99%: Band 1</li>
-                <li className="text-white">Below 50%: Not qualified for MET</li>
+                <li className="text-white">
+                  Below 50%: Outside the predictor&rsquo;s supported range
+                </li>
               </ul>
 
               <p className="text-slate-200 font-bold leading-relaxed">
@@ -71,6 +70,25 @@ const HowItWorksDropdown = () => {
                   </span>{" "}
                   for the Rank Predictor
                 </h3>
+
+                <div className="space-y-2">
+                  <p className="text-sm font-bold uppercase tracking-widest">
+                    Q: Does the predictor check MET-route eligibility?
+                  </p>
+                  <p className="font-bold leading-relaxed text-slate-200">
+                    No. The predictor&rsquo;s 50% limit applies to its
+                    four-subject input. For MIT B.Tech admissions through MET,{" "}
+                    <a
+                      href="https://admissions.manipal.edu/engineering/#:~:text=Admission%20Process%20and%20Eligibility"
+                      className="underline transition-colors hover:text-indigo-300"
+                    >
+                      MAHE&rsquo;s published rules
+                    </a>{" "}
+                    require at least 50% across Physics, Mathematics, and one
+                    approved optional subject. English is compulsory and included
+                    in the separate merit aggregate, not in that 50% cutoff.
+                  </p>
+                </div>
 
                 <div className="space-y-2">
                   <p className="text-sm font-bold uppercase tracking-widest">
