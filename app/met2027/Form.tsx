@@ -206,10 +206,6 @@ const Form = () => {
                     : predictionRankDisplay?.toLocaleString()}
               </span>
             </p>
-            <p className="mt-6 text-center text-sm font-bold uppercase text-slate-300">
-              Note: Estimated from polled 2026 ranks. Branches are compared
-              against 2026 Round 5 cutoffs.
-            </p>
           </div>
 
           <BranchesDisplay attainableBranches={prediction.attainableBranches} />
