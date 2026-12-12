@@ -1,0 +1,24 @@
+{
+  "$schema": "./node_modules/oxlint/configuration_schema.json",
+  "plugins": ["typescript", "react", "nextjs", "import", "unicorn", "oxc"],
+  "categories": {
+    "correctness": "error",
+    "suspicious": "warn"
+  },
+  "rules": {
+    "react/react-in-jsx-scope": "off",
+    "typescript/no-explicit-any": "error",
+    // Pages are prerendered, so saved state (localStorage) can only be read
+    // after mount; setting it from an effect is the intended pattern here.
+    "react/set-state-in-effect": "warn",
+    // Sorting freshly built arrays is safe; toSorted() needs newer browsers.
+    "unicorn/no-array-sort": "off",
+    "import/no-unassigned-import": ["warn", { "allow": ["**/*.css"] }]
+  },
+  "ignorePatterns": [
+    ".next/**",
+    ".open-next/**",
+    ".wrangler/**",
+    "node_modules/**"
+  ]
+}

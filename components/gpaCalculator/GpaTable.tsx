@@ -1,19 +1,35 @@
-import { useState } from "react";
-import subjectData from "../../utils/subjects";
-import { calculateGpa, getVisibleCourses } from "../../utils/gpaCalculation";
+import { RotateCcw } from "lucide-react";
+import { subjectData } from "@/utils/subjects";
+import { calculateGpa, getVisibleCourses } from "@/utils/gpaCalculation";
 
 interface GpaTableProps {
   isOpen: boolean;
   honors: boolean;
   minors: boolean;
   subjectGroup: string;
+  selectedGrades: Record<string, string>;
+  onGradesChange: (nextGrades: Record<string, string>) => void;
 }
 
-const GpaTable = ({ isOpen, honors, minors, subjectGroup }: GpaTableProps) => {
-  const [hasCalculated, setHasCalculated] = useState(false);
-  const [selectedGrades, setSelectedGrades] = useState<Record<string, string>>(
-    {},
-  );
+const GRADE_OPTIONS = [
+  { label: "A+", value: "10" },
+  { label: "A", value: "9" },
+  { label: "B", value: "8" },
+  { label: "C", value: "7" },
+  { label: "D", value: "6" },
+  { label: "E", value: "5" },
+  { label: "F", value: "0" },
+];
+
+const GpaTable = ({
+  isOpen,
+  honors,
+  minors,
+  subjectGroup,
+  selectedGrades,
+  onGradesChange,
+}: GpaTableProps) => {
+  if (!isOpen) return null;
 
   const visibleCourses = getVisibleCourses(subjectData[subjectGroup] ?? {}, {
     honors,
@@ -21,82 +37,120 @@ const GpaTable = ({ isOpen, honors, minors, subjectGroup }: GpaTableProps) => {
   });
   const gpa = calculateGpa(visibleCourses, selectedGrades);
 
-  const handleCalculate = () => {
-    if (gpa === null) {
-      alert("Please select grades for at least one subject!");
-      return;
+  let totalVisibleCredits = 0;
+  let gradedCredits = 0;
+  let gradedCount = 0;
+
+  for (const [name, credits] of visibleCourses) {
+    totalVisibleCredits += credits;
+    const grade = selectedGrades[name];
+    if (grade !== undefined && grade !== "") {
+      gradedCount += 1;
+      gradedCredits += credits;
     }
-    setHasCalculated(true);
+  }
+
+  const handleGradeClick = (subjectName: string, value: string) => {
+    const current = selectedGrades[subjectName] ?? "";
+    const nextValue = current === value ? "" : value;
+    onGradesChange({
+      ...selectedGrades,
+      [subjectName]: nextValue,
+    });
   };
 
-  if (!isOpen) return null;
-
   return (
-    <div>
-      <div className="flex shrink justify-center text-center mb-6 overflow-x-auto">
-        <table className="table-auto border-collapse w-full">
-          <thead>
-            <tr className="bg-emerald-400 text-slate-950">
-              <th>Subject</th>
-              <th>Credits</th>
-              <th>Grade (/A+)</th>
-            </tr>
-          </thead>
-          <tbody id="subject_table">
-            {visibleCourses.map(([subjectName, creditValue], idx) => (
-              <tr
-                className={idx % 2 === 0 ? "bg-slate-900/70" : "bg-slate-950"}
-                key={subjectName}
-              >
-                <td>{subjectName}</td>
-                <td id={`credits-${idx}`}>{creditValue}</td>
-                <td>
-                  <select
-                    name="Grades"
-                    value={selectedGrades[subjectName] ?? ""}
-                    onChange={(e) => {
-                      const grade = e.target.value;
-                      setSelectedGrades((grades) => ({
-                        ...grades,
-                        [subjectName]: grade,
-                      }));
-                      setHasCalculated(false);
-                    }}
-                    className="bg-slate-950 text-white border-2 border-slate-600 p-1 cursor-pointer font-bold uppercase w-full"
-                  >
-                    <option value="" disabled>
-                      Grade
-                    </option>
-                    <option value={10}>A+</option>
-                    <option value={9}>A</option>
-                    <option value={8}>B</option>
-                    <option value={7}>C</option>
-                    <option value={6}>D</option>
-                    <option value={5}>E</option>
-                    <option value={0}>F</option>
-                  </select>
-                </td>
-              </tr>
-            ))}
-          </tbody>
-        </table>
+    <div className="space-y-3">
+      <div
+        aria-label="Live GPA summary"
+        className="sticky top-[100px] z-20 flex items-center justify-between gap-4 rounded-lg border border-border bg-card/95 px-4 py-3 backdrop-blur-sm md:top-16"
+      >
+        <div className="flex items-baseline gap-3">
+          <span
+            className={`font-display text-3xl font-normal tracking-tight tabular-nums sm:text-4xl ${
+              gpa !== null ? "text-success" : "text-muted-foreground"
+            }`}
+          >
+            {gpa !== null ? gpa.toFixed(2) : "—"}
+          </span>
+          <span className="font-mono text-xs tabular-nums text-muted-foreground">
+            {gradedCredits}/{totalVisibleCredits} cr
+          </span>
+        </div>
+
+        {gradedCount > 0 && (
+          <button
+            type="button"
+            onClick={() => onGradesChange({})}
+            className="inline-flex items-center gap-1.5 rounded px-2 py-1 text-xs text-muted-foreground transition-colors hover:bg-accent hover:text-foreground cursor-pointer"
+          >
+            <RotateCcw className="size-3" aria-hidden="true" />
+            Reset
+          </button>
+        )}
       </div>
 
-      <button
-        onClick={handleCalculate}
-        className="w-full border-4 border-slate-600 bg-emerald-400 text-slate-950 py-3 px-4 font-bold uppercase tracking-widest transition-all hover:bg-emerald-300 hover:border-emerald-500 shadow-[4px_4px_0px_#64748b] hover:shadow-none hover:translate-x-[2px] hover:translate-y-[2px] active:translate-x-[4px] active:translate-y-[4px] cursor-pointer mb-4"
+      <section
+        aria-label="Course grade list"
+        className="overflow-hidden rounded-lg border border-border bg-card"
       >
-        Calculate GPA
-      </button>
+        <ul id="subject_table" className="divide-y divide-border">
+          {visibleCourses.map(([subjectName, creditValue], idx) => {
+            const currentGrade = selectedGrades[subjectName] ?? "";
 
-      {hasCalculated && gpa !== null && (
-        <div className="border-4 border-emerald-500 bg-slate-900 text-white p-6 shadow-[8px_8px_0px_#059669] text-center">
-          <p className="text-sm font-bold uppercase tracking-widest text-slate-300 mb-2">
-            Your Calculated GPA
-          </p>
-          <p className="text-5xl font-bold">{gpa}</p>
-        </div>
-      )}
+            return (
+              <li
+                key={subjectName}
+                className="flex flex-col gap-2 px-4 py-3 sm:flex-row sm:items-center sm:justify-between sm:gap-4"
+              >
+                <div className="min-w-0">
+                  <p className="text-sm leading-snug text-foreground">
+                    {subjectName}
+                  </p>
+                  <p
+                    id={`credits-${idx}`}
+                    className="mt-0.5 font-mono text-xs tabular-nums text-muted-foreground"
+                  >
+                    {creditValue} cr
+                  </p>
+                </div>
+
+                <div
+                  role="group"
+                  aria-label={`Grade for ${subjectName}`}
+                  className="grid shrink-0 grid-cols-7 divide-x divide-border overflow-hidden rounded-md border border-border bg-background sm:inline-flex"
+                >
+                  {GRADE_OPTIONS.map((option) => {
+                    const isSelected = currentGrade === option.value;
+                    const isFail = option.value === "0";
+
+                    return (
+                      <button
+                        key={option.value}
+                        type="button"
+                        onClick={() =>
+                          handleGradeClick(subjectName, option.value)
+                        }
+                        aria-pressed={isSelected}
+                        aria-label={`${subjectName}: Grade ${option.label}`}
+                        className={`flex h-9 items-center justify-center font-mono text-xs transition-colors sm:w-9 cursor-pointer ${
+                          isSelected
+                            ? isFail
+                              ? "bg-destructive/15 font-semibold text-destructive"
+                              : "bg-foreground font-semibold text-background"
+                            : "text-muted-foreground hover:bg-accent hover:text-foreground"
+                        }`}
+                      >
+                        {option.label}
+                      </button>
+                    );
+                  })}
+                </div>
+              </li>
+            );
+          })}
+        </ul>
+      </section>
     </div>
   );
 };

@@ -1,17 +1,9 @@
 import { NextResponse } from "next/server";
-import { predictMETRank } from "@/utils/metPrediction";
+import { predictMET } from "@/utils/metModel";
+import { parsePredictionQuery } from "@/utils/metRequest";
 
 const AI_USAGE =
-  "Use /met2026?met=MARKS&boards=PERCENTAGE where met is MET marks out of 240 and boards is board percentage.";
-
-function parseNumericParam(value: string | null) {
-  if (value === null || value.trim() === "") {
-    return null;
-  }
-
-  const numberValue = Number(value);
-  return Number.isFinite(numberValue) ? numberValue : null;
-}
+  "Use /met2027?met=MARKS&boards=PERCENTAGE where met is MET marks out of 240 and boards is board percentage.";
 
 function textResponse(body: string, status = 200) {
   return new NextResponse(body, {
@@ -23,28 +15,18 @@ function textResponse(body: string, status = 200) {
 }
 
 export function GET(request: Request) {
-  const { searchParams } = new URL(request.url);
-  const metMarks = parseNumericParam(searchParams.get("met"));
-  const boardPercentage = parseNumericParam(searchParams.get("boards"));
-
-  if (metMarks === null || boardPercentage === null) {
-    return textResponse(`Invalid request.\n${AI_USAGE}\n`, 400);
-  }
-
-  if (metMarks < 0 || metMarks > 240) {
-    return textResponse("Invalid MET marks. met must be between 0 and 240.\n", 400);
-  }
-
-  if (boardPercentage < 0 || boardPercentage > 100) {
+  const query = parsePredictionQuery(new URL(request.url).searchParams);
+  if (!query.ok) {
     return textResponse(
-      "Invalid board percentage. boards must be between 0 and 100.\n",
+      `Invalid request: ${query.message}\n${AI_USAGE}\n`,
       400,
     );
   }
+  const { metMarks, boardPercentage } = query;
 
   try {
-    const prediction = predictMETRank(boardPercentage, metMarks);
-    const predictedRank = Math.round(prediction.predictedRank * 1.25);
+    const prediction = predictMET(boardPercentage, metMarks);
+    const predictedRank = prediction.predictedRank;
     const rankDisplay =
       predictedRank < 100
         ? "<100"
@@ -53,12 +35,12 @@ export function GET(request: Request) {
           : String(predictedRank);
 
     const lines = [
-      "MET 2026 Rank Prediction",
+      "MET 2027 Rank Prediction",
       `MET marks: ${metMarks}`,
       `Board percentage: ${boardPercentage}`,
       `Predicted rank: ${rankDisplay}`,
       "",
-      "Available branches based on MET 2025 Round 4 cutoffs:",
+      "Available branches based on MET 2026 Round 5 cutoffs:",
     ];
 
     const collegesWithBranches = prediction.attainableBranches.filter(
@@ -80,8 +62,7 @@ export function GET(request: Request) {
       "",
       "Notes:",
       "- This is an estimate based on previous data and trends.",
-      "- CPS, Biomedical, VLSI, and ENI will be merged into EE for 2026.",
-      "- 20% of seats will be allocated for JEE Main candidates from 2026 onwards.",
+      "- Fitted on polled MET 2026 ranks; cutoffs can shift year to year.",
     );
 
     return textResponse(`${lines.join("\n")}\n`);

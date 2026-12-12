@@ -1,138 +1,92 @@
-import "katex/dist/katex.min.css";
-import { BlockMath } from "react-katex";
-import METChart from "./METChart";
+import { ChevronDown } from "lucide-react";
+import BandScoreFormula from "./BandScoreFormula";
+
+const BAND_CONVERSIONS = [
+  { range: "95–100%", band: "10" },
+  { range: "90–94.99%", band: "9" },
+  { range: "85–89.99%", band: "8" },
+  { range: "80–84.99%", band: "7" },
+  { range: "75–79.99%", band: "6" },
+  { range: "70–74.99%", band: "5" },
+  { range: "65–69.99%", band: "4" },
+  { range: "60–64.99%", band: "3" },
+  { range: "55–59.99%", band: "2" },
+  { range: "50–54.99%", band: "1" },
+  { range: "<50%", band: "Ineligible" },
+];
 
 const HowItWorksDropdown = () => {
   return (
-    <div className="mb-8">
-      <details className="group">
-        <summary className="flex w-full cursor-pointer items-center justify-between border-4 border-slate-600 bg-slate-950 px-6 py-4 text-left font-bold uppercase tracking-widest text-white transition-all hover:translate-x-[2px] hover:translate-y-[2px] hover:bg-indigo-400 hover:text-slate-950 hover:shadow-none active:translate-x-[4px] active:translate-y-[4px] shadow-[4px_4px_0px_#64748b]">
-          <span>How accurate is this?</span>
-          <span className="text-sm transition-transform duration-400 group-open:rotate-180">
-            ▼
-          </span>
-        </summary>
+    <details className="group border-t border-border pt-5">
+      <summary className="flex cursor-pointer list-none items-center justify-between gap-3 text-xs font-medium text-muted-foreground transition-colors hover:text-foreground">
+        <span>Methodology &amp; API</span>
+        <ChevronDown
+          className="size-4 shrink-0 transition-transform duration-150 group-open:rotate-180"
+          aria-hidden="true"
+        />
+      </summary>
 
-        <div className="grid grid-rows-[0fr] transition-[grid-template-rows] duration-800 ease-out group-open:grid-rows-[1fr]">
-          <div className="overflow-hidden">
-            <div className="space-y-6 border-4 border-t-0 border-slate-600 bg-slate-950 p-6 text-white opacity-0 transition-opacity duration-800 ease-out group-open:opacity-100">
-              <p className="text-slate-200 font-bold leading-relaxed">
-                In MET 2025, both entrance exam scores and board exam results
-                are considered. To account for varying difficulty levels across
-                different boards, board percentages are normalized into band
-                scores from 0 to 10. This creates a &ldquo;fair&rdquo; system
-                where your final score combines your MET performance with your
-                standardized board exam band. Here&rsquo;s how board
-                percentages are converted to bands:
-              </p>
-
-              <ul className="space-y-1 border-2 border-slate-600 bg-slate-900/60 p-4 text-sm font-bold text-slate-200">
-                <li>95–100%: Band 10</li>
-                <li>90–94.99%: Band 9</li>
-                <li>85–89.99%: Band 8</li>
-                <li>80–84.99%: Band 7</li>
-                <li>...</li>
-                <li>50–54.99%: Band 1</li>
-                <li className="text-white">Below 50%: Not qualified for MET</li>
-              </ul>
-
-              <p className="text-slate-200 font-bold leading-relaxed">
-                Your final band score is calculated using the following formula:
-              </p>
-
-              <div className="border-2 border-slate-600 bg-slate-900 p-4 text-center">
-                <BlockMath math="\frac{\left( \frac{M}{240} \times 100 \right) + \left( \frac{B}{10} \times 100 \right)}{2}" />
+      <div className="mt-5 space-y-5 text-xs leading-relaxed text-muted-foreground">
+        <div className="space-y-2.5">
+          <p>
+            Board percentages map to bands (0–10) before combining equally with
+            MET marks out of 240:
+          </p>
+          <div className="grid grid-cols-2 gap-1.5 font-mono sm:grid-cols-3">
+            {BAND_CONVERSIONS.map((item) => (
+              <div
+                key={item.range}
+                className="flex items-center justify-between gap-2 rounded border border-border bg-card px-2.5 py-1.5"
+              >
+                <span>{item.range}</span>
+                <span className="font-medium text-foreground">{item.band}</span>
               </div>
-
-              <p className="text-slate-200 font-bold leading-relaxed">
-                Where M is your MET score (out of 240), and B is your board
-                band (0–10). The data used in this predictor has been compiled
-                by polling students across various MET campuses, with careful
-                verification to ensure accuracy.
-              </p>
-
-              <p className="text-slate-200 font-bold leading-relaxed">
-                Using a mathematical concept called{" "}
-                <a
-                  href="https://www.youtube.com/watch?v=MnEa_xHm1j8"
-                  className="px-1 underline transition-all hover:bg-indigo-400 hover:text-slate-950"
-                  target="_blank"
-                  rel="noopener noreferrer"
-                >
-                  polynomial regression
-                </a>
-                , we can find the ranks for values of various band scores.
-              </p>
-
-              <div className="space-y-4 border-t-4 border-rose-400 pt-6">
-                <h3 className="text-xl font-bold uppercase tracking-wider">
-                  <span className="bg-rose-400 px-2 py-1 text-slate-950">
-                    FAQs
-                  </span>{" "}
-                  for the Rank Predictor
-                </h3>
-
-                <div className="space-y-2">
-                  <p className="text-sm font-bold uppercase tracking-widest">
-                    Q: How accurate is it?
-                  </p>
-                  <p className="font-bold leading-relaxed text-slate-200">
-                    The predictions are based on last year&rsquo;s data. So, if
-                    someone got the same MET marks and board percentage as you
-                    last year, they would&rsquo;ve received the same predicted
-                    rank.
-                  </p>
-                  <div className="border-2 border-dashed border-rose-400/70 bg-slate-900/50 p-4">
-                    <p className="text-sm font-bold text-slate-200">
-                      For the MET 2025 Rank Predictor, due to merging of the CS
-                      branches and other factors, the average error was{" "}
-                      <span className="bg-rose-400 px-1 font-bold text-slate-950">
-                        +25%
-                      </span>{" "}
-                      (meaning the predictor showed a lower rank than people
-                      actually got).
-                    </p>
-                  </div>
-                  <p className="mt-2 text-sm font-bold uppercase tracking-widest">
-                    Possible sources of inaccuracy:
-                  </p>
-                  <ul className="space-y-1 border-2 border-slate-600 bg-slate-900/60 p-4 text-sm font-bold text-slate-200">
-                    <li>
-                      — If the difficulty of the MET paper changes significantly
-                      compared to last year.
-                    </li>
-                    <li>
-                      — If the number of students writing MET increases or
-                      decreases a lot this year.
-                    </li>
-                  </ul>
-                </div>
-              </div>
-
-              <aside className="border-2 border-indigo-400 bg-slate-900/60 p-4 text-sm font-bold text-slate-200">
-                <h3 className="mb-2 uppercase tracking-widest text-indigo-300">
-                  Programmatic Access
-                </h3>
-                <p className="leading-relaxed">
-                  AI assistants, search engines, and other tools can request a
-                  plain-text MET 2026 rank prediction from the{" "}
-                  <a
-                    href="/met2026?met=120&boards=90"
-                    className="underline transition-colors hover:text-indigo-300"
-                  >
-                    MET 2026 prediction API
-                  </a>
-                  . Replace <code>met</code> with MET marks out of 240 and{" "}
-                  <code>boards</code> with the board percentage.
-                </p>
-              </aside>
-
-              <METChart />
-            </div>
+            ))}
           </div>
         </div>
-      </details>
-    </div>
+
+        <div className="overflow-x-auto rounded-md border border-border bg-card p-3 text-center text-foreground">
+          <BandScoreFormula />
+        </div>
+
+        <p>
+          Ranks are fitted via{" "}
+          <a
+            href="https://www.youtube.com/watch?v=MnEa_xHm1j8"
+            className="text-foreground underline decoration-border underline-offset-2 hover:text-primary"
+            target="_blank"
+            rel="noopener noreferrer"
+          >
+            polynomial regression
+          </a>{" "}
+          over polled, cleaned 2026 student data (typical 2026 error was about
+          9%). Actual 2027 outcomes depend on paper difficulty, normalization,
+          and counseling changes.
+        </p>
+
+        <p>
+          Plain-text API:{" "}
+          {/* An API route returning text, not a page, so <Link> doesn't apply. */}
+          {/* oxlint-disable-next-line nextjs/no-html-link-for-pages */}
+          <a
+            href="/api/met2027?met=120&boards=90"
+            className="font-mono text-foreground underline decoration-border underline-offset-2 hover:text-primary"
+          >
+            /met2027?met=120&amp;boards=90
+          </a>
+          . Data cleaning &amp; predictor support by{" "}
+          <a
+            href="https://pranavu.dev/"
+            target="_blank"
+            rel="noopener noreferrer"
+            className="text-foreground underline decoration-border underline-offset-2 hover:text-primary"
+          >
+            Pranav U
+          </a>
+          .
+        </p>
+      </div>
+    </details>
   );
 };
 

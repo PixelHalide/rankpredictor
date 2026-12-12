@@ -1,13 +1,32 @@
 import type { Metadata } from "next";
 import { GoogleAnalytics } from "@next/third-parties/google";
 import Script from "next/script";
-import { GeistPixelSquare } from "geist/font/pixel";
-import { GeistMono } from "geist/font/mono";
+import { Newsreader, IBM_Plex_Sans, IBM_Plex_Mono } from "next/font/google";
 import { ThemeProvider } from "next-themes";
 import NavBar from "@/components/Navbar";
 import CookieConsent from "@/components/CookieConsent";
 import "./globals.css";
-import "katex/dist/katex.min.css";
+
+const newsreader = Newsreader({
+  subsets: ["latin"],
+  style: ["normal", "italic"],
+  variable: "--font-display",
+  display: "swap",
+});
+
+const ibmPlexSans = IBM_Plex_Sans({
+  subsets: ["latin"],
+  weight: ["400", "500", "600", "700"],
+  variable: "--font-sans",
+  display: "swap",
+});
+
+const ibmPlexMono = IBM_Plex_Mono({
+  subsets: ["latin"],
+  weight: ["400", "500", "600"],
+  variable: "--font-mono",
+  display: "swap",
+});
 
 export const metadata: Metadata = {
   title: {
@@ -18,7 +37,7 @@ export const metadata: Metadata = {
     "Eager to know where you stand in your 2026 exam rankings? Our advanced Rank Predictor allows you to effortlessly estimate your rank using your score. Discover which branches you qualify for, including sought-after fields like CSE, ECE, and many more. Get a head start on your future by understanding your potential academic opportunities today!",
   keywords: [
     "rank predictor",
-    "MET 2026",
+    "MET 2027",
     "MIT GPA calculator",
     "exam rank",
     "engineering admission",
@@ -85,7 +104,7 @@ export default function RootLayout({
   const adsenseClientId = process.env.NEXT_PUBLIC_GOOGLE_ADSENSE_CLIENT_ID;
 
   return (
-    <html lang="en" suppressHydrationWarning style={{ colorScheme: "dark" }}>
+    <html lang="en" suppressHydrationWarning>
       <head>
         <Script id="google-consent-default" strategy="beforeInteractive">
           {`window.dataLayer = window.dataLayer || [];
@@ -102,11 +121,13 @@ gtag('consent', 'default', {
 gtag('set', 'ads_data_redaction', true);`}
         </Script>
       </head>
-      <body className={`antialiased ${GeistPixelSquare.variable} ${GeistMono.variable} font-mono bg-slate-950/90 text-foreground`}>
-        <ThemeProvider attribute="class" defaultTheme="dark" enableSystem={false}>
+      <body
+        className={`${newsreader.variable} ${ibmPlexSans.variable} ${ibmPlexMono.variable} flex min-h-screen flex-col bg-background font-sans text-foreground antialiased selection:bg-primary/15 selection:text-foreground`}
+      >
+        <ThemeProvider attribute="class" defaultTheme="light" enableSystem>
           <GoogleAnalytics gaId="G-NQYHBHJ3MX" />
           <NavBar />
-          {children}
+          <div className="flex-1">{children}</div>
           <CookieConsent adsenseClientId={adsenseClientId} />
         </ThemeProvider>
       </body>

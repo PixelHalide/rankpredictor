@@ -8,7 +8,7 @@ export async function incrementCounter(key: string): Promise<number | null> {
       {
         method: "GET",
         cache: "no-store",
-      }
+      },
     );
 
     if (!response.ok) {

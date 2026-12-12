@@ -3,16 +3,9 @@
 import { useEffect, useState } from "react";
 import Link from "next/link";
 import Script from "next/script";
-import { Cookie, ShieldCheck, ShieldOff } from "lucide-react";
+import { X } from "lucide-react";
 
 import { Button } from "@/components/ui/button";
-import {
-  Dialog,
-  DialogContent,
-  DialogDescription,
-  DialogHeader,
-  DialogTitle,
-} from "@/components/ui/dialog";
 
 declare global {
   interface Window {
@@ -63,9 +56,7 @@ function applyConsent(choice: ConsentChoice) {
   window.gtag?.("set", "ads_data_redaction", !granted);
 }
 
-export default function CookieConsent({
-  adsenseClientId,
-}: CookieConsentProps) {
+export default function CookieConsent({ adsenseClientId }: CookieConsentProps) {
   const [open, setOpen] = useState(false);
   const [choice, setChoice] = useState<ConsentChoice | null>(null);
 
@@ -91,68 +82,51 @@ export default function CookieConsent({
 
   return (
     <>
-      <Dialog open={open} onOpenChange={(nextOpen) => nextOpen && setOpen(true)}>
-        <DialogContent
-          showCloseButton={false}
-          className="max-w-xl border-slate-500 bg-slate-950 text-white shadow-[12px_12px_0px_#64748b]"
+      {open && (
+        <aside
+          aria-label="Cookie preferences"
+          className="fixed inset-x-4 bottom-4 z-50 rounded-lg border border-border bg-card p-3.5 shadow-lg sm:left-auto sm:right-4 sm:max-w-xs"
         >
-          <DialogHeader className="text-left">
-            <div className="flex items-center gap-3">
-              <div className="flex size-10 items-center justify-center border-2 border-slate-600 bg-cyan-300 text-slate-950">
-                <Cookie className="size-5" aria-hidden="true" />
-              </div>
-              <div>
-                <DialogTitle className="text-2xl uppercase tracking-wider">
-                  Cookie Preferences
-                </DialogTitle>
-                <DialogDescription className="text-slate-300">
-                  Choose whether RankPredictor may use optional analytics and
-                  advertising cookies.
-                </DialogDescription>
-              </div>
-            </div>
-          </DialogHeader>
-
-          <div className="space-y-3 text-sm font-bold leading-relaxed text-slate-200">
-            <p>
-              Essential storage keeps the site working. Optional cookies help
-              us measure traffic and support the project with ads.
-            </p>
-            <p>
-              You can change this choice later from the cookie preferences
-              control.
-            </p>
-          </div>
-
-          <div className="flex flex-col gap-3">
-            <div className="flex flex-col gap-3 sm:flex-row">
-              <Button
-                type="button"
-                className="bg-cyan-300 text-slate-950 hover:bg-cyan-200"
-                onClick={() => saveChoice("accepted")}
+          <div className="flex items-start justify-between gap-2">
+            <p className="text-xs leading-relaxed text-muted-foreground">
+              Optional cookies support analytics and ads.{" "}
+              <Link
+                href="/privacy-policy"
+                className="text-foreground underline underline-offset-2 hover:text-primary"
               >
-                <ShieldCheck className="size-4" aria-hidden="true" />
-                Accept All
-              </Button>
-              <Button
-                type="button"
-                variant="outline"
-                onClick={() => saveChoice("rejected")}
-              >
-                <ShieldOff className="size-4" aria-hidden="true" />
-                Reject Optional
-              </Button>
-            </div>
-            <p className="text-xs leading-relaxed text-slate-400">
-              Read the{" "}
-              <Link href="/privacy-policy" className="underline">
-                privacy policy
-              </Link>{" "}
-              for the full details.
+                Privacy
+              </Link>
             </p>
+            {choice !== null && (
+              <button
+                type="button"
+                onClick={() => setOpen(false)}
+                aria-label="Close cookie preferences"
+                className="rounded p-0.5 text-muted-foreground hover:bg-accent hover:text-foreground cursor-pointer"
+              >
+                <X className="size-3.5" aria-hidden="true" />
+              </button>
+            )}
           </div>
-        </DialogContent>
-      </Dialog>
+          <div className="mt-2.5 flex items-center gap-2">
+            <Button
+              type="button"
+              size="xs"
+              onClick={() => saveChoice("accepted")}
+            >
+              Accept
+            </Button>
+            <Button
+              type="button"
+              size="xs"
+              variant="outline"
+              onClick={() => saveChoice("rejected")}
+            >
+              Reject
+            </Button>
+          </div>
+        </aside>
+      )}
 
       {choice === "accepted" && adsenseClientId ? (
         <Script
@@ -163,17 +137,41 @@ export default function CookieConsent({
         />
       ) : null}
 
-      <footer className="mx-auto flex max-w-4xl flex-col items-center justify-between gap-4 px-6 pb-10 pt-8 text-center text-xs font-bold uppercase tracking-[0.18em] text-slate-400 sm:flex-row sm:text-left">
-        <a href="/privacy-policy" className="underline decoration-slate-500 hover:text-cyan-200">
-          Privacy Policy
-        </a>
-        <button
-          type="button"
-          className="border-2 border-slate-600 bg-slate-950/95 px-3 py-2 text-xs font-bold uppercase text-white shadow-[4px_4px_0px_#64748b] transition-all hover:bg-cyan-300 hover:text-slate-950"
-          onClick={() => setOpen(true)}
-        >
-          Cookie Settings
-        </button>
+      <footer className="mt-auto border-t border-border">
+        <div className="mx-auto flex max-w-3xl items-center justify-between gap-4 px-4 py-5 text-xs text-muted-foreground sm:px-6">
+          <p>
+            <a
+              href="https://github.com/PixelHalide"
+              target="_blank"
+              rel="noopener noreferrer"
+              className="hover:text-foreground"
+            >
+              Pixel
+            </a>{" "}
+            &amp;{" "}
+            <a
+              href="https://github.com/druwn"
+              target="_blank"
+              rel="noopener noreferrer"
+              className="hover:text-foreground"
+            >
+              druwn
+            </a>{" "}
+            · AGPL-3.0
+          </p>
+          <div className="flex items-center gap-4">
+            <Link href="/privacy-policy" className="hover:text-foreground">
+              Privacy
+            </Link>
+            <button
+              type="button"
+              onClick={() => setOpen(true)}
+              className="hover:text-foreground cursor-pointer"
+            >
+              Cookies
+            </button>
+          </div>
+        </div>
       </footer>
     </>
   );

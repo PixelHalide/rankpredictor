@@ -1,140 +1,216 @@
 "use client";
 
-import { useState } from "react";
-import SemButton from "../../components/gpaCalculator/SemButton";
-import SemPicker from "../../components/gpaCalculator/SemPicker";
-import CycleSelect from "../../components/gpaCalculator/CycleSelect";
-import StreamSelect from "../../components/gpaCalculator/StreamSelect";
-import CourseList from "../../components/gpaCalculator/CourseList";
-import HonorsCheck from "../../components/gpaCalculator/HonorsCheck";
-import MinorCheck from "../../components/gpaCalculator/MinorCheck";
-import GpaTable from "../../components/gpaCalculator/GpaTable";
-import GradingInfoDropdown from "../../components/gpaCalculator/GradingInfoDropdown";
+import { useEffect, useState } from "react";
+import SemPicker from "@/components/gpaCalculator/SemPicker";
+import CycleSelect from "@/components/gpaCalculator/CycleSelect";
+import StreamSelect from "@/components/gpaCalculator/StreamSelect";
+import CourseList from "@/components/gpaCalculator/CourseList";
+import HonorsCheck from "@/components/gpaCalculator/HonorsCheck";
+import MinorCheck from "@/components/gpaCalculator/MinorCheck";
+import GpaTable from "@/components/gpaCalculator/GpaTable";
+import GradingInfoDropdown from "@/components/gpaCalculator/GradingInfoDropdown";
+
+const STORAGE_KEY = "rankpredictor:gpaCalc:v1";
+
+interface StoredGpaState {
+  semester: number | null;
+  course: string | null;
+  cycle: number | null;
+  stream: string | null;
+  honors: boolean;
+  minors: boolean;
+  gradesByGroup: Record<string, Record<string, string>>;
+}
 
 export default function GpaCalcClient() {
-  const [semester, set_semester] = useState<number | null>();
-  const [course, set_course] = useState<string | null>();
-  const [cycle, set_cycle] = useState<number | null>();
-  const [stream, set_stream] = useState<string | null>();
-  const [honors, set_honors] = useState<boolean>(false);
-  const [minors, set_minors] = useState<boolean>(false);
+  const [semester, setSemester] = useState<number | null>(null);
+  const [course, setCourse] = useState<string | null>(null);
+  const [cycle, setCycle] = useState<number | null>(null);
+  const [stream, setStream] = useState<string | null>(null);
+  const [honors, setHonors] = useState<boolean>(false);
+  const [minors, setMinors] = useState<boolean>(false);
+  const [gradesByGroup, setGradesByGroup] = useState<
+    Record<string, Record<string, string>>
+  >({});
+  const [infoOpen, setInfoOpen] = useState(false);
+  const [hydrated, setHydrated] = useState(false);
 
-  const [semester_dropdown_open, set_semester_dropdown_open] = useState(false);
-  const [cycle_section_open, set_cycle_section_open] = useState(false);
-  const [stream_section_open, set_stream_section_open] = useState(false);
-  const [course_section_open, set_course_section_open] = useState(false);
-  const [table_section_open, set_table_section_open] = useState(false);
-  const [honors_section_open, set_honors_section_open] = useState(false);
-  const [minors_section_open, set_minors_section_open] = useState(false);
-
-  const semName = () => {
-    let subjectGroup: string;
-    if (semester === 1 || semester === 2) {
-      const streamPrefix = stream === "CS" ? "CS" : "NONCS";
-      const cyclePrefix = cycle === 0 ? "PHY" : "CHM";
-      subjectGroup = `${semester}-${streamPrefix}-${cyclePrefix}`;
-    } else {
-      subjectGroup = `${semester}-${course}`;
+  useEffect(() => {
+    try {
+      const raw = window.localStorage.getItem(STORAGE_KEY);
+      if (raw) {
+        const parsed = JSON.parse(raw) as Partial<StoredGpaState>;
+        if (
+          typeof parsed.semester === "number" &&
+          parsed.semester >= 1 &&
+          parsed.semester <= 8
+        ) {
+          setSemester(parsed.semester);
+        }
+        if (typeof parsed.course === "string" || parsed.course === null) {
+          setCourse(parsed.course ?? null);
+        }
+        if (parsed.cycle === 0 || parsed.cycle === 1 || parsed.cycle === null) {
+          setCycle(parsed.cycle ?? null);
+        }
+        if (
+          parsed.stream === "CS" ||
+          parsed.stream === "NONCS" ||
+          parsed.stream === null
+        ) {
+          setStream(parsed.stream ?? null);
+        }
+        if (typeof parsed.honors === "boolean") {
+          setHonors(parsed.honors);
+        }
+        if (typeof parsed.minors === "boolean") {
+          setMinors(parsed.minors);
+        }
+        if (
+          parsed.gradesByGroup &&
+          typeof parsed.gradesByGroup === "object" &&
+          !Array.isArray(parsed.gradesByGroup)
+        ) {
+          setGradesByGroup(parsed.gradesByGroup);
+        }
+      }
+    } catch {
+      // Ignore malformed localStorage state
+    } finally {
+      setHydrated(true);
     }
-    return subjectGroup;
-  };
+  }, []);
 
-  const semClick = () => {
-    if (semester_dropdown_open) {
-      set_semester_dropdown_open(false);
-      set_cycle_section_open(false);
-      set_course_section_open(false);
-      set_stream_section_open(false);
-      set_table_section_open(false);
-      set_honors_section_open(false);
-      set_minors_section_open(false);
-    } else {
-      set_semester_dropdown_open(true);
+  useEffect(() => {
+    if (!hydrated) return;
+    try {
+      const payload: StoredGpaState = {
+        semester,
+        course,
+        cycle,
+        stream,
+        honors,
+        minors,
+        gradesByGroup,
+      };
+      window.localStorage.setItem(STORAGE_KEY, JSON.stringify(payload));
+    } catch {
+      // Ignore storage errors
     }
-  };
+  }, [
+    hydrated,
+    semester,
+    course,
+    cycle,
+    stream,
+    honors,
+    minors,
+    gradesByGroup,
+  ]);
 
-  const sendSemester = (sem: number) => {
-    const isFirstYear = sem === 1 || sem === 2;
-    set_cycle_section_open(isFirstYear);
-    if (!isFirstYear) set_stream_section_open(false);
-    set_course_section_open(!isFirstYear);
-    set_honors_section_open(sem === 8);
-    set_minors_section_open(sem === 7);
-    set_table_section_open(false);
-    set_semester(sem);
-  };
+  const isFirstYear = semester === 1 || semester === 2;
+  const isReady =
+    semester !== null &&
+    (isFirstYear ? cycle !== null && stream !== null : course !== null);
 
-  const sendCycle = (cycle: number) => {
-    set_cycle(cycle);
-    set_stream_section_open(true);
-  };
+  const subjectGroup = !isReady
+    ? ""
+    : isFirstYear
+      ? `${semester}-${stream === "CS" ? "CS" : "NONCS"}-${cycle === 0 ? "PHY" : "CHM"}`
+      : `${semester}-${course}`;
 
-  const sendCourse = (course: string) => {
-    set_course(course);
-    set_table_section_open(true);
+  const handleGradesChange = (nextGrades: Record<string, string>) => {
+    if (!subjectGroup) return;
+    setGradesByGroup((prev) => ({
+      ...prev,
+      [subjectGroup]: nextGrades,
+    }));
   };
-
-  const sendStream = (stream: string) => {
-    set_stream(stream);
-    set_table_section_open(true);
-  };
-
-  const handleHonorsChange = (checked: boolean) => {
-    set_honors(checked);
-  };
-
-  const handleMinorsChange = (checked: boolean) => {
-    set_minors(checked);
-  };
-
-  const subjectGroup = semName();
 
   return (
-    <div className="min-h-screen bg-slate-950/90 px-4 py-8 sm:px-6 lg:px-10">
-      <div className="mx-auto w-full max-w-2xl">
-        <div className="mb-8 border-4 border-slate-600 bg-slate-950 p-6 shadow-[8px_8px_0px_#64748b] sm:p-8">
-          <h1 className="text-4xl font-bold uppercase tracking-tighter sm:text-5xl">
-            <span className="bg-emerald-400 px-2 py-1 text-slate-950">MIT</span>{" "}
-            GPA Calculator
+    <main className="mx-auto max-w-2xl px-4 py-8 sm:py-10">
+      <div className="space-y-5">
+        <header className="flex items-baseline justify-between gap-4">
+          <h1 className="font-display text-3xl font-normal tracking-tight text-foreground">
+            MIT GPA
           </h1>
-          <p className="mt-3 text-sm font-bold uppercase tracking-widest text-slate-300">
-            Select your semester, stream, and grades to calculate your GPA.
-          </p>
-        </div>
+          <button
+            type="button"
+            onClick={() => setInfoOpen((prev) => !prev)}
+            aria-expanded={infoOpen}
+            className="text-xs text-muted-foreground underline decoration-border underline-offset-4 transition-colors hover:text-foreground cursor-pointer"
+          >
+            {infoOpen ? "Hide grading info" : "Grading scale & formula"}
+          </button>
+        </header>
 
-        <GradingInfoDropdown />
+        {infoOpen && <GradingInfoDropdown />}
 
-        <div className="mb-12 w-full border-4 border-slate-600 bg-slate-950 p-6 shadow-[12px_12px_0px_#64748b] md:p-10">
-          <label className="mb-4 block text-lg font-bold uppercase tracking-widest text-white md:text-xl">
-            Select your Semester:
-          </label>
-          <SemButton isOpen={semester_dropdown_open} onClick={semClick} />
+        <section
+          aria-label="Semester and branch setup"
+          className="space-y-3 rounded-lg border border-border bg-card p-3.5 sm:p-4"
+        >
           <SemPicker
-            isOpen={semester_dropdown_open}
-            sendSemester={sendSemester}
+            isOpen={true}
+            selectedSemester={semester}
+            sendSemester={setSemester}
           />
-          <CycleSelect isOpen={cycle_section_open} sendCycle={sendCycle} />
-          <StreamSelect isOpen={stream_section_open} sendStream={sendStream} />
-          <CourseList isOpen={course_section_open} sendCourse={sendCourse} />
-          <HonorsCheck
-            isOpen={honors_section_open}
-            honors={honors}
-            onHonorsChange={handleHonorsChange}
-          />
-          <MinorCheck
-            isOpen={minors_section_open}
-            minors={minors}
-            onMinorsChange={handleMinorsChange}
-          />
+
+          {semester !== null && isFirstYear && (
+            <div className="grid grid-cols-1 gap-2 border-t border-border pt-3 sm:grid-cols-2">
+              <CycleSelect
+                isOpen={true}
+                selectedCycle={cycle}
+                sendCycle={setCycle}
+              />
+              <StreamSelect
+                isOpen={true}
+                selectedStream={stream}
+                sendStream={setStream}
+              />
+            </div>
+          )}
+
+          {semester !== null && !isFirstYear && (
+            <div className="flex flex-col gap-2.5 border-t border-border pt-3 sm:flex-row sm:items-center sm:justify-between">
+              <CourseList
+                isOpen={true}
+                selectedCourse={course}
+                sendCourse={setCourse}
+              />
+              <MinorCheck
+                isOpen={semester === 7}
+                minors={minors}
+                onMinorsChange={setMinors}
+              />
+              <HonorsCheck
+                isOpen={semester === 8}
+                honors={honors}
+                onHonorsChange={setHonors}
+              />
+            </div>
+          )}
+        </section>
+
+        {!isReady ? (
+          <p className="py-10 text-center text-sm text-muted-foreground">
+            {semester === null
+              ? "Choose a semester and branch above."
+              : isFirstYear
+                ? "Select your cycle and stream above."
+                : "Select your branch above."}
+          </p>
+        ) : (
           <GpaTable
-            key={subjectGroup}
-            isOpen={table_section_open}
+            isOpen={true}
             honors={honors}
             minors={minors}
             subjectGroup={subjectGroup}
+            selectedGrades={gradesByGroup[subjectGroup] ?? {}}
+            onGradesChange={handleGradesChange}
           />
-        </div>
+        )}
       </div>
-    </div>
+    </main>
   );
 }

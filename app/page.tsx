@@ -1,4 +1,7 @@
 import type { Metadata } from "next";
+import Link from "next/link";
+import { ArrowRight, ArrowUpRight, ChevronDown } from "lucide-react";
+import { TrackedExternalLink } from "@/components/TrackedExternalLink";
 
 export const metadata: Metadata = {
   title: "RankPredictor - Exam Rank Predictors",
@@ -31,142 +34,152 @@ export const metadata: Metadata = {
 
 export default function Home() {
   return (
-    <div className="min-h-screen bg-slate-950/90">
-      <div className="max-w-4xl mx-auto px-6 md:px-10 space-y-12 pb-12">
-        <div className="border-4 border-slate-600 p-6 md:p-10 shadow-[8px_8px_0px_#64748b] bg-slate-950/90 text-white space-y-12">
-          <section className="space-y-4 border-b-4 border-slate-600 pb-8">
-            <h2 className="text-3xl font-bold uppercase tracking-wider bg-indigo-400 text-slate-950 inline-block px-2 py-1 mb-2">
-              About
+    <main className="mx-auto max-w-2xl px-4 py-12 sm:py-16">
+      <header>
+        <h1 className="font-display text-3xl font-normal tracking-tight text-foreground">
+          RankPredictor
+        </h1>
+        <p className="mt-1.5 text-sm text-muted-foreground">
+          MET rank estimates and MIT GPA — no signups, no lead-gen.
+        </p>
+      </header>
+
+      <section aria-label="Tools" className="mt-8 space-y-3">
+        <Link
+          href="/met2027"
+          prefetch={false}
+          className="group flex items-center justify-between gap-4 rounded-lg border border-border bg-card px-5 py-4 transition-colors hover:border-primary/60"
+        >
+          <div>
+            <h2 className="font-display text-xl font-normal text-foreground">
+              MET 2027 Rank Predictor
             </h2>
-            <p className="text-slate-200 font-bold leading-relaxed">
-              After encountering numerous &ldquo;rank predictors&rdquo; on the
-              internet that ask for your marks along with personal data like
-              your phone number and name—only to farm and sell this information,
-              as well as &ldquo;coaches&rdquo; and &ldquo;bhaiyas&rdquo; on
-              Youtube spreading misinformation, we felt frustrated. Students
-              lacked a legitimate way to predict and calculate their ranks. This
-              frustration led to the creation of RankPredictor, a website that
-              allows you to predict your rank for various exams with no
-              nonsense.
+            <p className="mt-0.5 text-sm text-muted-foreground">
+              Board % + MET score → rank &amp; 2026 cutoffs
             </p>
-          </section>
+          </div>
+          <ArrowRight
+            className="size-4 shrink-0 text-primary transition-transform group-hover:translate-x-0.5"
+            aria-hidden="true"
+          />
+        </Link>
 
-          <section className="space-y-4 border-b-4 border-rose-400 pb-8">
-            <h2 className="text-3xl font-bold uppercase tracking-wider bg-rose-400 text-slate-950 inline-block px-2 py-1 mb-2">
-              Our Track Record
+        <Link
+          href="/gpaCalc"
+          prefetch={false}
+          className="group flex items-center justify-between gap-4 rounded-lg border border-border bg-card px-5 py-4 transition-colors hover:border-success/60"
+        >
+          <div>
+            <h2 className="font-display text-xl font-normal text-foreground">
+              MIT GPA Calculator
             </h2>
-            <p className="text-slate-200 font-bold leading-relaxed">
-              We have a proven history of providing reliable predictions. To
-              date, we have delivered rank predictors for:
+            <p className="mt-0.5 text-sm text-muted-foreground">
+              Semester I–VIII credit-weighted GPA
             </p>
-            <ul className="font-bold text-slate-200 space-y-1 border-2 border-rose-400 bg-slate-900/70 p-4">
-              <li>— KCET 2024</li>
-              <li>— MET 2024</li>
-              <li>— MET 2025</li>
-            </ul>
-          </section>
+          </div>
+          <ArrowRight
+            className="size-4 shrink-0 text-success transition-transform group-hover:translate-x-0.5"
+            aria-hidden="true"
+          />
+        </Link>
+      </section>
 
-          <section className="space-y-4 border-b-4 border-yellow-300 pb-8">
-            <h2 className="text-3xl font-bold uppercase tracking-wider bg-yellow-300 text-slate-950 inline-block px-2 py-1 mb-2">
-              Our Methodology
-            </h2>
-            <p className="text-slate-200 font-bold leading-relaxed">
-              We gather verified and accurate data from past exam results to
-              ensure our predictions are reliable. Using various mathematical
-              methods, such as polynomial regression, we aim to provide the most
-              accurate rank predictions possible. Detailed explanations of our
-              rank prediction process for each exam are available in the
-              &ldquo;How does this work?&rdquo; section within each exam&rsquo;s
-              predictor, complete with graphs and datasets for transparency and
-              scrutiny.
-            </p>
-          </section>
-
-          <section className="space-y-3 border-b-4 border-slate-600 pb-8">
-            <h2 className="text-2xl font-bold uppercase tracking-wider bg-slate-300 text-slate-950 inline-block px-2 py-1">
-              Credits
-            </h2>
-            <ul className="font-bold text-slate-200 space-y-2 border-2 border-slate-600 bg-slate-900/70 p-4">
-              <li>
-                MET rank predictor support:{" "}
-                <a
-                  href="https://pranavu.dev/"
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="bg-yellow-400 text-slate-950 px-1 py-1 mx-1 hover:bg-rose-400 transition-colors"
-                >
-                  Pranav U
-                </a>
-              </li>
-              <li>
-                Site design support:{" "}
-                <a
-                  href="https://aadit.cc"
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="bg-yellow-400 text-slate-950 px-1 py-1 mx-1 hover:bg-rose-400 transition-colors"
-                >
-                  Sherlock (Aadit Agrawal)
-                </a>
-              </li>
-            </ul>
-          </section>
-
-          <section className="space-y-4 border-b-4 border-cyan-300 pb-8">
-            <h2 className="text-3xl font-bold uppercase tracking-wider bg-cyan-300 text-slate-950 inline-block px-2 py-1 mb-2">
-              Collaborations
-            </h2>
-            <ul className="font-bold text-slate-200 space-y-1 border-2 border-cyan-300 bg-slate-900/70 p-4">
-              <li>
-                — JEE 2026 Rankpredictor by
-                <span className="bg-yellow-400 text-slate-950 px-1 py-1 mx-1">
-                  Trix
-                </span>
-              </li>
-              <li>
-                — MIT Directory by
-                <span className="bg-yellow-400 text-slate-950 px-1 py-1 mx-1">
-                  Sherlock
-                </span>
-              </li>
-            </ul>
-          </section>
-
-          <section className="space-y-4">
-            <h2 className="text-3xl font-bold uppercase tracking-wider bg-emerald-300 text-slate-950 inline-block px-2 py-1 mb-2">
-              Contact & License
-            </h2>
-            <div className="text-slate-200 font-bold leading-relaxed space-y-4">
-              <p>
-                You can reach out to us on Discord for any further queries. You
-                can DM{" "}
-                <a
-                  href="https://discord.com/users/180399116327714816"
-                  target="_blank"
-                  className="underline hover:bg-indigo-400 hover:text-slate-950 px-1"
-                >
-                  @pixelhalide
-                </a>{" "}
-                for queries regarding MIT, MET, or the website. Do make sure to
-                join the{" "}
-                <a
-                  href="https://discord.gg/2mYN8aDPur"
-                  target="_blank"
-                  className="underline hover:bg-yellow-300 hover:text-slate-950 px-1 text-yellow-300 transition-all"
-                >
-                  MIT Manipal & MET Discord
-                </a>
-              </p>
-              <p className="border-2 border-dashed border-slate-500/70 p-4 mt-4 bg-slate-900/60">
-                All our code and data are open-source under the GPL-3 license,
-                allowing you to freely use, modify, and share them, provided
-                that derivative works are also shared under the same license
-                terms.
-              </p>
-            </div>
-          </section>
-        </div>
+      <div className="mt-6 flex flex-wrap items-center gap-x-5 gap-y-2 text-xs text-muted-foreground">
+        <span>More:</span>
+        <TrackedExternalLink
+          href="https://www.jeepredictor.in/"
+          trackingUrl="/api/out/jee"
+          className="inline-flex items-center gap-0.5 hover:text-foreground"
+        >
+          JEE 2026
+          <ArrowUpRight className="size-3 opacity-60" aria-hidden="true" />
+        </TrackedExternalLink>
+        <TrackedExternalLink
+          href="https://cd.coolstuff.work"
+          className="inline-flex items-center gap-0.5 hover:text-foreground"
+        >
+          MIT Directory
+          <ArrowUpRight className="size-3 opacity-60" aria-hidden="true" />
+        </TrackedExternalLink>
+        <TrackedExternalLink
+          href="https://manipal-guessr.vercel.app/"
+          className="inline-flex items-center gap-0.5 hover:text-foreground"
+        >
+          ManipalGuessr
+          <ArrowUpRight className="size-3 opacity-60" aria-hidden="true" />
+        </TrackedExternalLink>
       </div>
-    </div>
+
+      <details className="group mt-12 border-t border-border pt-6">
+        <summary className="flex cursor-pointer list-none items-center justify-between gap-2 text-xs font-medium text-muted-foreground transition-colors hover:text-foreground">
+          <span>About, methodology &amp; credits</span>
+          <ChevronDown
+            className="size-4 transition-transform duration-150 group-open:rotate-180"
+            aria-hidden="true"
+          />
+        </summary>
+
+        <div className="mt-5 space-y-5 text-xs leading-relaxed text-muted-foreground">
+          <p>
+            Built out of frustration with rank predictors that ask for your
+            phone number and name just to sell leads. RankPredictor estimates
+            ranks using verified student-polled datasets and polynomial
+            regression, with past releases for KCET 2024, MET 2024, MET 2025,
+            and MET 2026.
+          </p>
+
+          <div className="space-y-1">
+            <p>
+              MET predictor data &amp; support:{" "}
+              <a
+                href="https://pranavu.dev/"
+                target="_blank"
+                rel="noopener noreferrer"
+                className="text-foreground underline decoration-border underline-offset-2 hover:text-primary"
+              >
+                Pranav U
+              </a>
+            </p>
+            <p>
+              Design support:{" "}
+              <a
+                href="https://aadit.cc"
+                target="_blank"
+                rel="noopener noreferrer"
+                className="text-foreground underline decoration-border underline-offset-2 hover:text-primary"
+              >
+                Sherlock (Aadit Agrawal)
+              </a>
+            </p>
+            <p>
+              Collaborations: JEE 2026 Rankpredictor by Trix · MIT Directory by
+              Sherlock
+            </p>
+          </div>
+
+          <p>
+            Questions? DM{" "}
+            <a
+              href="https://discord.com/users/180399116327714816"
+              target="_blank"
+              rel="noopener noreferrer"
+              className="text-foreground underline decoration-border underline-offset-2 hover:text-primary"
+            >
+              @pixelhalide
+            </a>{" "}
+            or join the{" "}
+            <a
+              href="https://discord.gg/2mYN8aDPur"
+              target="_blank"
+              rel="noopener noreferrer"
+              className="text-foreground underline decoration-border underline-offset-2 hover:text-primary"
+            >
+              MIT Manipal &amp; MET Discord
+            </a>
+            . Open-source under AGPL-3.0.
+          </p>
+        </div>
+      </details>
+    </main>
   );
 }
