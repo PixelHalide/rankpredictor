@@ -34,7 +34,7 @@ const NavLink = ({ href, label, tone, isExternal }: NavLinkProps) => {
   }
 
   return (
-    <Link href={href} className={className} prefetch={false}>
+    <Link href={href} className={className}>
       {label}
     </Link>
   );

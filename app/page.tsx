@@ -119,12 +119,6 @@ export default function Home() {
             </h2>
             <ul className="font-bold text-slate-200 space-y-1 border-2 border-cyan-300 bg-slate-900/70 p-4">
               <li>
-                — JEE 2026 Rankpredictor by
-                <span className="bg-yellow-400 text-slate-950 px-1 py-1 mx-1">
-                  Trix
-                </span>
-              </li>
-              <li>
                 — MIT Directory by
                 <span className="bg-yellow-400 text-slate-950 px-1 py-1 mx-1">
                   Sherlock
