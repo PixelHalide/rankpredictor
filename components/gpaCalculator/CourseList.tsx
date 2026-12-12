@@ -4,7 +4,7 @@ interface CourseListProps {
   selectedCourse?: string | null;
 }
 
-export const COURSES = [
+const COURSES = [
   { label: "CSE", value: "CS" },
   { label: "AIML", value: "AIML" },
   { label: "CCE", value: "CCE" },
@@ -33,33 +33,29 @@ const CourseList = ({
   sendCourse,
   selectedCourse,
 }: CourseListProps) => {
-  if (!isOpen) return null;
-
   return (
-    <div className="flex flex-1 items-center gap-2.5">
-      <label
-        htmlFor="branch-select"
-        className="shrink-0 font-mono text-xs text-muted-foreground"
-      >
-        Branch
-      </label>
-      <select
-        id="branch-select"
-        value={selectedCourse ?? ""}
-        onChange={(e) => {
-          if (e.target.value) sendCourse(e.target.value);
-        }}
-        className="h-9 w-full rounded-md border border-input bg-background px-3 text-sm font-medium text-foreground transition-colors focus-visible:border-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/25 cursor-pointer sm:max-w-xs"
-      >
-        <option value="" disabled>
-          Select branch...
-        </option>
+    <div
+      className={`overflow-hidden w-full transition-all duration-500 ${
+        !isOpen
+          ? "pointer-events-none max-h-0 opacity-0"
+          : "max-h-[500px] opacity-100 mb-4"
+      }`}
+    >
+      <div className="grid grid-cols-3 gap-px bg-emerald-400 border-4 border-slate-600">
         {COURSES.map(({ label, value }) => (
-          <option key={value} value={value}>
+          <button
+            key={value}
+            onClick={() => sendCourse(value)}
+            className={`p-3 font-bold uppercase tracking-wide cursor-pointer transition-all text-sm ${
+              selectedCourse === value
+                ? "bg-emerald-400 text-slate-950"
+                : "bg-slate-900 text-white hover:bg-emerald-300 hover:text-slate-950"
+            }`}
+          >
             {label}
-          </option>
+          </button>
         ))}
-      </select>
+      </div>
     </div>
   );
 };

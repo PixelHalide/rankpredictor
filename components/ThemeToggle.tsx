@@ -1,21 +1,18 @@
 "use client";
 
-import { Moon, Sun } from "lucide-react";
+import * as React from "react";
 import { useTheme } from "next-themes";
 
 export function ThemeToggle() {
-  const { setTheme, resolvedTheme } = useTheme();
+  const { setTheme, theme } = useTheme();
 
   return (
     <button
-      type="button"
-      onClick={() => setTheme(resolvedTheme === "dark" ? "light" : "dark")}
-      aria-label="Toggle color theme"
-      title="Toggle theme"
-      className="inline-flex size-8 items-center justify-center rounded-md border border-border bg-card text-muted-foreground transition-colors hover:bg-accent hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/40 cursor-pointer"
+      onClick={() => setTheme(theme === "light" ? "dark" : "light")}
+      className="p-2 border-2 border-current hover:bg-black hover:text-white dark:hover:bg-white dark:hover:text-black transition-all shadow-[4px_4px_0px_currentColor] hover:shadow-none hover:translate-x-[2px] hover:translate-y-[2px] active:translate-x-[4px] active:translate-y-[4px] uppercase font-bold"
     >
-      <Sun className="hidden size-4 dark:block" aria-hidden="true" />
-      <Moon className="block size-4 dark:hidden" aria-hidden="true" />
+      <span className="hidden dark:block">Light Mode</span>
+      <span className="block dark:hidden">Dark Mode</span>
     </button>
   );
 }

@@ -15,84 +15,84 @@ interface BranchesDisplayProps {
 }
 
 const BranchesDisplay = ({ attainableBranches }: BranchesDisplayProps) => {
+  const [hiddenColleges, setHiddenColleges] = useState<Set<string>>(new Set());
   const collegesWithBranches = attainableBranches.filter(
     (collegeData) => collegeData.branches.length > 0,
   );
-  const [selectedCampus, setSelectedCampus] = useState<string>("");
+
+  const toggleCollege = (college: string) => {
+    const newHiddenColleges = new Set(hiddenColleges);
+    if (newHiddenColleges.has(college)) {
+      newHiddenColleges.delete(college);
+    } else {
+      newHiddenColleges.add(college);
+    }
+    setHiddenColleges(newHiddenColleges);
+  };
 
   if (collegesWithBranches.length === 0) {
     return (
-      <div className="rounded-lg border border-border bg-card p-5 text-center text-sm text-muted-foreground">
-        No branches matched this rank against 2026 Round 5 cutoffs.
+      <div className="mt-4 border-4 border-slate-600 bg-slate-950 p-4 text-center text-white shadow-[8px_8px_0px_#64748b] uppercase font-bold tracking-widest">
+        <p className="text-sm sm:text-base">
+          No branches available at your predicted rank. Better luck next time!
+        </p>
       </div>
     );
   }
 
-  const activeCampus = collegesWithBranches.some(
-    (c) => c.college === selectedCampus,
-  )
-    ? selectedCampus
-    : collegesWithBranches[0].college;
-
-  const activeData =
-    collegesWithBranches.find((c) => c.college === activeCampus) ??
-    collegesWithBranches[0];
-
   return (
-    <section aria-label="Attainable branches" className="space-y-3">
-      <div className="flex flex-wrap items-center justify-between gap-2">
+    <section className="mt-8">
+      <div className="mb-6 flex items-center justify-between gap-3 border-b-4 border-slate-600 pb-2">
+        <h2 className="text-2xl font-bold text-white uppercase tracking-wider">
+          Attainable Branches (2026 Round 5 Cutoffs)
+        </h2>
+      </div>
+
+      {collegesWithBranches.map((collegeData) => (
         <div
-          role="tablist"
-          aria-label="Filter by campus"
-          className="flex flex-wrap gap-1.5"
+          key={collegeData.college}
+          className="mb-8 border-4 border-indigo-400 bg-slate-950 shadow-[8px_8px_0px_#6366f1]"
         >
-          {collegesWithBranches.map((collegeData) => {
-            const isSelected = collegeData.college === activeData.college;
-            return (
-              <button
-                key={collegeData.college}
-                type="button"
-                role="tab"
-                aria-selected={isSelected}
-                onClick={() => setSelectedCampus(collegeData.college)}
-                className={`whitespace-nowrap rounded-md border px-2.5 py-1 text-xs font-medium transition-colors cursor-pointer ${
-                  isSelected
-                    ? "border-primary bg-primary text-primary-foreground"
-                    : "border-border bg-card text-muted-foreground hover:bg-accent hover:text-foreground"
-                }`}
-              >
-                {collegeData.college} ({collegeData.branches.length})
-              </button>
-            );
-          })}
-        </div>
-
-        <span className="font-mono text-xs text-muted-foreground">
-          2026 R5 cutoffs
-        </span>
-      </div>
-
-      <div className="overflow-hidden rounded-lg border border-border bg-card">
-        <div className="flex items-center justify-between border-b border-border bg-muted/40 px-4 py-2 font-mono text-xs text-muted-foreground">
-          <span>Branch</span>
-          <span>Cutoff</span>
-        </div>
-        <ul className="divide-y divide-border">
-          {activeData.branches.map((branch) => (
-            <li
-              key={branch.name}
-              className="flex items-center justify-between gap-4 px-4 py-2.5"
+          <>
+            <button
+              onClick={() => toggleCollege(collegeData.college)}
+              aria-expanded={!hiddenColleges.has(collegeData.college)}
+              aria-controls={`branches-${collegeData.college.replace(/\s+/g, "-").toLowerCase()}`}
+              className="campus-btn flex w-full touch-manipulation items-center justify-between gap-3 border-b-4 border-indigo-400 bg-indigo-400 px-4 py-4 text-left text-slate-950 uppercase font-bold hover:bg-indigo-300 hover:text-slate-950 focus-visible:outline-none focus-visible:bg-indigo-300 focus-visible:text-slate-950 sm:px-6"
             >
-              <span className="min-w-0 text-sm text-foreground">
-                {branch.name}
+              <span className="text-xl sm:text-2xl tracking-tight">
+                {collegeData.college}
               </span>
-              <span className="shrink-0 font-mono text-xs tabular-nums text-muted-foreground">
-                {branch.cutoff.toLocaleString()}
+              <span className="border-2 border-current px-3 py-1 text-sm font-bold sm:text-base bg-transparent">
+                {collegeData.branches.length} branches
               </span>
-            </li>
-          ))}
-        </ul>
-      </div>
+            </button>
+
+            {!hiddenColleges.has(collegeData.college) && (
+              <div
+                id={`branches-${collegeData.college.replace(/\s+/g, "-").toLowerCase()}`}
+                className="campus-content p-4 sm:p-6"
+              >
+                <ul className="grid gap-4 sm:grid-cols-2">
+                  {collegeData.branches.map((branch, index) => (
+                    <li
+                      key={index}
+                      className="flex items-start justify-between gap-3 border-2 border-slate-600 bg-slate-900 px-4 py-3 hover:translate-x-0.5 hover:translate-y-0.5 hover:shadow-none shadow-[4px_4px_0px_#64748b] transition-all"
+                    >
+                      <span className="min-w-0 wrap-break-word text-sm font-bold uppercase text-white sm:text-base">
+                        {branch.name}
+                      </span>
+                      <span className="shrink-0 border-2 border-indigo-300 bg-slate-100 px-2 py-1 text-xs font-bold tabular-nums text-slate-900 sm:text-sm">
+                        {branch.cutoff}
+                      </span>
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            )}
+          </>
+        </div>
+      ))}
     </section>
   );
 };

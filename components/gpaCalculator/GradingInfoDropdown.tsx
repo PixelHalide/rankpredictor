@@ -1,83 +1,134 @@
 "use client";
-
-const GRADE_SCALE = [
-  { grade: "A+", points: 10 },
-  { grade: "A", points: 9 },
-  { grade: "B", points: 8 },
-  { grade: "C", points: 7 },
-  { grade: "D", points: 6 },
-  { grade: "E", points: 5 },
-  { grade: "F", points: 0 },
-];
-
-const CUTOFF_ROWS = [
-  { label: "High avg", values: ["90", "82", "74", "66", "58", "50"] },
-  { label: "Low avg", values: ["75", "67", "59", "51", "43", "35"] },
-  { label: "Labs", values: ["90", "80", "70", "60", "50", "40"] },
-];
+import { useState } from "react";
 
 const GradingInfoDropdown = () => {
+  const [isOpen, setIsOpen] = useState(false);
+
   return (
-    <section
-      aria-label="Grading scale and formula"
-      className="space-y-4 rounded-lg border border-border bg-card p-4 text-xs text-muted-foreground sm:p-5"
-    >
-      <div className="grid grid-cols-7 divide-x divide-border overflow-hidden rounded-md border border-border bg-background text-center font-mono">
-        {GRADE_SCALE.map((item) => (
-          <div key={item.grade} className="px-1 py-2">
-            <p className="font-semibold text-foreground">{item.grade}</p>
-            <p className="mt-0.5 tabular-nums">{item.points}</p>
-          </div>
-        ))}
-      </div>
-
-      <p className="font-mono text-foreground">
-        GPA = Σ(Grade Points × Credits) / Σ(Credits)
-      </p>
-
-      <div className="overflow-x-auto rounded-md border border-border">
-        <table className="w-full border-collapse text-left font-mono">
-          <thead>
-            <tr className="border-b border-border bg-muted/40 text-foreground">
-              <th className="px-3 py-1.5 font-medium">Cutoffs</th>
-              <th className="px-2 py-1.5 font-medium">A+</th>
-              <th className="px-2 py-1.5 font-medium">A</th>
-              <th className="px-2 py-1.5 font-medium">B</th>
-              <th className="px-2 py-1.5 font-medium">C</th>
-              <th className="px-2 py-1.5 font-medium">D</th>
-              <th className="px-2 py-1.5 font-medium">E</th>
-            </tr>
-          </thead>
-          <tbody className="divide-y divide-border tabular-nums">
-            {CUTOFF_ROWS.map((row) => (
-              <tr key={row.label}>
-                <td className="px-3 py-1.5 font-sans text-foreground">
-                  {row.label}
-                </td>
-                {row.values.map((val, i) => (
-                  <td key={i} className="px-2 py-1.5">
-                    {val}
-                  </td>
-                ))}
-              </tr>
-            ))}
-          </tbody>
-        </table>
-      </div>
-
-      <p className="leading-relaxed">
-        Breakdown: 50 end-sem · 30 mid-sem · 20 internals.{" "}
-        <a
-          href="https://www.desmos.com/calculator/g6mijvx4ct"
-          target="_blank"
-          rel="noopener noreferrer"
-          className="text-foreground underline decoration-border underline-offset-2 hover:text-primary"
+    <div className="mb-8">
+      <button
+        onClick={() => setIsOpen(!isOpen)}
+        className="w-full border-4 border-slate-600 bg-slate-950 px-6 py-4 text-left font-bold uppercase tracking-widest text-white transition-all hover:bg-emerald-400 hover:text-slate-950 shadow-[4px_4px_0px_#64748b] hover:shadow-none hover:translate-x-[2px] hover:translate-y-[2px] active:translate-x-[4px] active:translate-y-[4px] flex items-center justify-between"
+      >
+        <span>How does grading work?</span>
+        <span
+          className={`transition-transform duration-300 text-sm ${isOpen ? "rotate-180" : "rotate-0"}`}
         >
-          Desmos cutoff calculator
-        </a>{" "}
-        (u/Super382946).
-      </p>
-    </section>
+          ▼
+        </span>
+      </button>
+
+      {isOpen && (
+        <div className="border-4 border-t-0 border-slate-600 bg-slate-950 p-6 text-white space-y-6">
+          <div>
+            <h3 className="font-bold uppercase tracking-widest text-sm mb-3">
+              <span className="bg-emerald-400 text-slate-950 px-2 py-1">
+                Grade Point Scale
+              </span>
+            </h3>
+            <ul className="space-y-1 font-bold text-sm text-slate-200 border-2 border-slate-600 bg-slate-900/60 p-4">
+              <li>A+: 10 points</li>
+              <li>A: 9 points</li>
+              <li>B: 8 points</li>
+              <li>C: 7 points</li>
+              <li>D: 6 points</li>
+              <li>E: 5 points</li>
+              <li>F: 0 points</li>
+            </ul>
+          </div>
+
+          <div>
+            <h3 className="font-bold uppercase tracking-widest text-sm mb-3">
+              <span className="bg-rose-400 text-slate-950 px-2 py-1">
+                GPA Calculation
+              </span>
+            </h3>
+            <p className="text-slate-200 font-bold leading-relaxed mb-3">
+              Your Grade Point Average (GPA) is calculated using the following
+              formula:
+            </p>
+            <div className="border-2 border-emerald-500 bg-slate-900 p-4 text-center font-mono font-bold text-lg">
+              GPA = Σ(Grade Points × Credits) / Σ(Credits)
+            </div>
+          </div>
+
+          <div>
+            <h3 className="font-bold uppercase tracking-widest text-sm mb-3">
+              <span className="bg-yellow-300 text-slate-950 px-2 py-1">
+                Grade Determination
+              </span>
+            </h3>
+            <p className="text-slate-200 font-bold leading-relaxed mb-3">
+              Professors assign grades based on class average and standard
+              deviation.
+            </p>
+            <div className="space-y-3 text-sm font-bold text-slate-200">
+              <div className="border-2 border-yellow-300/70 bg-slate-900/50 p-3">
+                <p className="text-white mb-1">
+                  Maximum Cutoffs (when average/std dev is high):
+                </p>
+                <p>
+                  A+: 90 &nbsp; A: 82 &nbsp; B: 74 &nbsp; C: 66 &nbsp; D: 58
+                  &nbsp; E: 50
+                </p>
+              </div>
+              <div className="border-2 border-yellow-300/70 bg-slate-900/50 p-3">
+                <p className="text-white mb-1">
+                  Minimum Cutoffs (when scores are low):
+                </p>
+                <p>
+                  A+: 75 &nbsp; A: 67 &nbsp; B: 59 &nbsp; C: 51 &nbsp; D: 43
+                  &nbsp; E: 35
+                </p>
+              </div>
+              <div className="border-2 border-yellow-300/70 bg-slate-900/50 p-3">
+                <p className="text-white mb-1">
+                  Lab Subjects (always absolute):
+                </p>
+                <p>
+                  A+: 90 &nbsp; A: 80 &nbsp; B: 70 &nbsp; C: 60 &nbsp; D: 50
+                  &nbsp; E: 40
+                </p>
+              </div>
+            </div>
+          </div>
+
+          <div>
+            <h3 className="font-bold uppercase tracking-widest text-sm mb-3">
+              <span className="bg-emerald-300 text-slate-950 px-2 py-1">
+                Assessment Breakdown
+              </span>
+            </h3>
+            <ul className="space-y-1 font-bold text-sm text-slate-200 border-2 border-emerald-300 bg-slate-900/60 p-4">
+              <li>End-semester exam: 50 marks</li>
+              <li>Mid-semester exam: 30 marks</li>
+              <li>Internals: 20 marks</li>
+            </ul>
+          </div>
+
+          <div>
+            <h3 className="font-bold uppercase tracking-widest text-sm mb-3">
+              <span className="bg-emerald-400 text-slate-950 px-2 py-1">
+                Grade Cutoff Calculator
+              </span>
+            </h3>
+            <p className="text-slate-200 font-bold leading-relaxed">
+              Use this tool to see grade cutoffs based on average marks and
+              standard deviation:{" "}
+              <a
+                href="https://www.desmos.com/calculator/g6mijvx4ct"
+                target="_blank"
+                rel="noopener noreferrer"
+                className="underline hover:bg-emerald-400 hover:text-slate-950 px-1 transition-all"
+              >
+                Grade Calculator
+              </a>{" "}
+              (credit: u/Super382946)
+            </p>
+          </div>
+        </div>
+      )}
+    </div>
   );
 };
 

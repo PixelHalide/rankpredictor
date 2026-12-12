@@ -8,20 +8,21 @@ const MinorCheck = ({ isOpen, minors, onMinorsChange }: MinorCheckBoxProps) => {
   if (!isOpen) return null;
 
   return (
-    <label
-      htmlFor="minors-checkbox"
-      className="inline-flex shrink-0 items-center gap-2 text-xs font-medium text-foreground cursor-pointer select-none"
-    >
+    <div className="flex items-center gap-3 mb-4 p-4 border-4 border-slate-600 bg-slate-900">
       <input
         id="minors-checkbox"
         type="checkbox"
         checked={minors}
         onChange={(e) => onMinorsChange(e.target.checked)}
-        className="size-4 rounded border-input accent-primary cursor-pointer"
+        className="w-5 h-5 cursor-pointer accent-emerald-400 bg-slate-950 border-2 border-slate-600"
       />
-      <span>Minor (Mini Project)</span>
-    </label>
+      <label
+        htmlFor="minors-checkbox"
+        className="text-sm font-bold uppercase tracking-widest text-white cursor-pointer select-none"
+      >
+        Include Minor Course
+      </label>
+    </div>
   );
 };
-
 export default MinorCheck;

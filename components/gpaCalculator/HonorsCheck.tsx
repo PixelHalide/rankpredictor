@@ -12,20 +12,21 @@ const HonorsCheck = ({
   if (!isOpen) return null;
 
   return (
-    <label
-      htmlFor="honors-checkbox"
-      className="inline-flex shrink-0 items-center gap-2 text-xs font-medium text-foreground cursor-pointer select-none"
-    >
+    <div className="flex items-center gap-3 mb-4 p-4 border-4 border-slate-600 bg-slate-900">
       <input
         id="honors-checkbox"
         type="checkbox"
         checked={honors}
         onChange={(e) => onHonorsChange(e.target.checked)}
-        className="size-4 rounded border-input accent-primary cursor-pointer"
+        className="w-5 h-5 cursor-pointer accent-emerald-400 bg-slate-950 border-2 border-slate-600"
       />
-      <span>Honors</span>
-    </label>
+      <label
+        htmlFor="honors-checkbox"
+        className="text-sm font-bold uppercase tracking-widest text-white cursor-pointer select-none"
+      >
+        B.Tech Honors Program
+      </label>
+    </div>
   );
 };
-
 export default HonorsCheck;

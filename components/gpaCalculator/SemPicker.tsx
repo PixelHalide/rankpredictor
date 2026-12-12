@@ -4,36 +4,32 @@ interface SemSelector {
   selectedSemester?: number | null;
 }
 
-const ROMAN = ["I", "II", "III", "IV", "V", "VI", "VII", "VIII"];
+const LABELS = ["I", "II", "III", "IV", "V", "VI", "VII", "VIII"];
 
 const SemPicker = ({ isOpen, sendSemester, selectedSemester }: SemSelector) => {
-  if (!isOpen) return null;
-
   return (
-    <div id="semester" className="flex items-center gap-2.5">
-      <span className="shrink-0 font-mono text-xs text-muted-foreground">
-        Sem
-      </span>
-      <div className="grid flex-1 grid-cols-8 gap-1">
-        {[1, 2, 3, 4, 5, 6, 7, 8].map((sem, i) => {
-          const active = selectedSemester === sem;
-          return (
-            <button
-              key={sem}
-              type="button"
-              onClick={() => sendSemester(sem)}
-              aria-pressed={active}
-              aria-label={`Semester ${ROMAN[i]}`}
-              className={`h-8 rounded-md border font-mono text-xs font-medium transition-colors cursor-pointer ${
-                active
-                  ? "border-primary bg-primary text-primary-foreground"
-                  : "border-border bg-background text-foreground hover:bg-accent"
-              }`}
-            >
-              {sem}
-            </button>
-          );
-        })}
+    <div
+      id="semester"
+      className={`overflow-hidden w-full transition-all duration-300 ${
+        isOpen
+          ? "max-h-40 opacity-100 mb-4"
+          : "pointer-events-none max-h-0 opacity-0"
+      }`}
+    >
+      <div className="grid grid-cols-4 gap-px bg-emerald-400 border-4 border-t-0 border-slate-600">
+        {[1, 2, 3, 4, 5, 6, 7, 8].map((sem, i) => (
+          <button
+            key={sem}
+            onClick={() => sendSemester(sem)}
+            className={`p-4 font-bold text-center uppercase cursor-pointer transition-all tracking-widest ${
+              selectedSemester === sem
+                ? "bg-emerald-400 text-slate-950"
+                : "bg-slate-900 text-white hover:bg-emerald-300 hover:text-slate-950"
+            }`}
+          >
+            {LABELS[i]}
+          </button>
+        ))}
       </div>
     </div>
   );

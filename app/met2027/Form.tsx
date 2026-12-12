@@ -1,46 +1,14 @@
 "use client";
-
-import { useEffect, useState } from "react";
-import { RotateCcw } from "lucide-react";
-import {
-  convertBoardPercentageToBand,
-  type PredictionResult,
-} from "@/utils/metPrediction";
-import { predictMET } from "@/utils/metModel";
+import { useState } from "react";
+import type { PredictionResult } from "../../utils/metPrediction";
+import { predictMET } from "../../utils/metModel";
 import {
   claimSend,
   NO_STORE,
   releaseSend,
   type Store,
-} from "@/utils/submissionThrottle";
-import { Button } from "@/components/ui/button";
-import BranchesDisplay from "@/components/BranchesDisplay";
-
-const STORAGE_KEY = "rankpredictor:met2027:v1";
-const EASTER_EGG_MESSAGE =
-  "😭😭😭😭son😭😭😭😭😭😭😭😭😭😭I'm crine😭😭😭😭😭😭";
-
-interface StoredMetInputs {
-  boardPercentage: number | null;
-  metMarks: number | null;
-}
-
-function isValidPredictionPair(
-  boards: number | null,
-  met: number | null,
-): boards is number {
-  return (
-    boards !== null &&
-    met !== null &&
-    Number.isFinite(boards) &&
-    Number.isFinite(met) &&
-    boards >= 50 &&
-    boards <= 100 &&
-    met >= 0 &&
-    met <= 240 &&
-    !(met === 0 && boards === 50)
-  );
-}
+} from "../../utils/submissionThrottle";
+import BranchesDisplay from "../../components/BranchesDisplay";
 
 const CLIENT_ID_KEY = "rankpredictor:clientId";
 
@@ -84,113 +52,29 @@ function recordSubmission(boards: number, met: number) {
     });
 }
 
-function formatRank(rank: number): string {
-  if (rank < 100) return "<100";
-  if (rank > 50000) return ">50,000";
-  return rank.toLocaleString();
-}
-
-export default function Form() {
+const Form = () => {
   const [boardPercentage, setBoardPercentage] = useState<number | null>(null);
   const [metMarks, setMetMarks] = useState<number | null>(null);
   const [prediction, setPrediction] = useState<PredictionResult | null>(null);
-  const [hasPredicted, setHasPredicted] = useState(false);
   const [error, setError] = useState<string>("");
   const [isLoading, setIsLoading] = useState(false);
-  const [hydrated, setHydrated] = useState(false);
-
-  const updatePredictionState = (next: PredictionResult | null) => {
-    setPrediction(next);
-  };
-
-  useEffect(() => {
-    try {
-      const raw = window.localStorage.getItem(STORAGE_KEY);
-      if (raw) {
-        const parsed = JSON.parse(raw) as Partial<StoredMetInputs>;
-        const boards =
-          typeof parsed.boardPercentage === "number" &&
-          Number.isFinite(parsed.boardPercentage)
-            ? parsed.boardPercentage
-            : null;
-        const met =
-          typeof parsed.metMarks === "number" &&
-          Number.isFinite(parsed.metMarks)
-            ? parsed.metMarks
-            : null;
-
-        setBoardPercentage(boards);
-        setMetMarks(met);
-
-        if (isValidPredictionPair(boards, met) && met !== null) {
-          const restored = predictMET(boards, met);
-          setPrediction(restored);
-          setHasPredicted(true);
-        }
-      }
-    } catch {
-      // Ignore malformed localStorage state
-    } finally {
-      setHydrated(true);
-    }
-  }, []);
-
-  useEffect(() => {
-    if (!hydrated) return;
-    try {
-      const payload: StoredMetInputs = {
-        boardPercentage,
-        metMarks,
-      };
-      window.localStorage.setItem(STORAGE_KEY, JSON.stringify(payload));
-    } catch {
-      // Ignore storage errors
-    }
-  }, [hydrated, boardPercentage, metMarks]);
-
-  const recomputeIfPredicted = (boards: number | null, met: number | null) => {
-    if (!hasPredicted) {
-      if (prediction) updatePredictionState(null);
-      return;
-    }
-
-    if (isValidPredictionPair(boards, met) && met !== null) {
-      try {
-        updatePredictionState(predictMET(boards, met));
-        setError("");
-      } catch {
-        updatePredictionState(null);
-      }
-    } else {
-      updatePredictionState(null);
-    }
-  };
+  const predictionRankDisplay = prediction?.predictedRank ?? null;
 
   const handleBoardChange = (value: number | null) => {
     setBoardPercentage(value);
+    if (prediction) setPrediction(null);
     if (error) setError("");
-    recomputeIfPredicted(value, metMarks);
   };
 
   const handleMetChange = (value: number | null) => {
     setMetMarks(value);
+    if (prediction) setPrediction(null);
     if (error) setError("");
-    recomputeIfPredicted(boardPercentage, value);
   };
 
-  const handleClear = () => {
-    setBoardPercentage(null);
-    setMetMarks(null);
-    setHasPredicted(false);
-    setError("");
-    updatePredictionState(null);
-  };
-
-  const handlePredict = (e?: React.FormEvent) => {
-    e?.preventDefault();
-
+  const handlePredict = async () => {
     if (boardPercentage === null || metMarks === null) {
-      setError("Enter both board percentage and MET marks.");
+      setError("Please enter both board percentage and MET marks.");
       return;
     }
 
@@ -206,7 +90,7 @@ export default function Form() {
     }
 
     if (metMarks === 0 && boardPercentage === 50) {
-      setError(EASTER_EGG_MESSAGE);
+      setError("😭😭😭😭son😭😭😭😭😭😭😭😭😭😭I'm crine😭😭😭😭😭😭");
       return;
     }
 
@@ -214,9 +98,7 @@ export default function Form() {
     setError("");
 
     try {
-      const result = predictMET(boardPercentage, metMarks);
-      setHasPredicted(true);
-      updatePredictionState(result);
+      setPrediction(predictMET(boardPercentage, metMarks));
       recordSubmission(boardPercentage, metMarks);
     } catch (err) {
       setError(
@@ -229,162 +111,126 @@ export default function Form() {
     }
   };
 
-  const boardBand =
-    boardPercentage !== null &&
-    Number.isFinite(boardPercentage) &&
-    boardPercentage >= 0 &&
-    boardPercentage <= 100
-      ? convertBoardPercentageToBand(boardPercentage)
-      : null;
-
-  const metPercent =
-    metMarks !== null &&
-    Number.isFinite(metMarks) &&
-    metMarks >= 0 &&
-    metMarks <= 240
-      ? `${Math.round((metMarks / 240) * 100)}%`
-      : null;
-
   return (
-    <div className="space-y-8">
-      <form
-        onSubmit={handlePredict}
-        className="space-y-4 rounded-lg border border-border bg-card p-4 sm:p-5"
-      >
-        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
-          <div className="space-y-1.5">
-            <div className="flex items-baseline justify-between gap-2">
-              <label
-                htmlFor="boardPercentage"
-                className="text-xs font-medium text-foreground"
-              >
-                Board %
-              </label>
-              {boardBand !== null && (
-                <span
-                  className={`font-mono text-xs tabular-nums ${
-                    boardBand === 0
-                      ? "text-destructive"
-                      : "text-muted-foreground"
-                  }`}
-                >
-                  {boardBand === 0 ? "<50%" : `Band ${boardBand}`}
-                </span>
-              )}
-            </div>
-            <input
-              type="number"
-              id="boardPercentage"
-              name="boardPercentage"
-              autoComplete="off"
-              inputMode="decimal"
-              min={0}
-              max={100}
-              step="0.01"
-              value={boardPercentage ?? ""}
-              onChange={(e) => {
-                const val = e.target.value;
-                handleBoardChange(val === "" ? null : Number(val));
-              }}
-              placeholder="PCME %, e.g. 92"
-              className="w-full rounded-md border border-input bg-background px-3 py-2 font-mono text-base tabular-nums text-foreground placeholder:text-muted-foreground/60 transition-colors focus-visible:border-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/25"
-            />
-          </div>
+    <div className="w-full border-4 border-slate-600 bg-slate-950 p-6 sm:p-8 shadow-[8px_8px_0px_#64748b]">
+      <div className="mb-8 border-b-4 border-slate-600 pb-6">
+        <h1 className="text-4xl font-bold uppercase tracking-tighter sm:text-5xl">
+          <span className="bg-indigo-400 text-slate-950 px-2 py-1">
+            MET 2027
+          </span>{" "}
+          Rank Predictor
+        </h1>
+        <p className="mt-3 text-sm font-bold uppercase tracking-widest text-slate-300">
+          Enter your scores to estimate your rank and view likely branches.
+        </p>
+      </div>
 
-          <div className="space-y-1.5">
-            <div className="flex items-baseline justify-between gap-2">
-              <label
-                htmlFor="metMarks"
-                className="text-xs font-medium text-foreground"
-              >
-                MET / 240
-              </label>
-              {metPercent !== null && (
-                <span className="font-mono text-xs tabular-nums text-muted-foreground">
-                  {metPercent}
-                </span>
-              )}
-            </div>
-            <input
-              type="number"
-              id="metMarks"
-              name="metMarks"
-              autoComplete="off"
-              inputMode="numeric"
-              min={0}
-              max={240}
-              value={metMarks ?? ""}
-              onChange={(e) => {
-                const val = e.target.value;
-                handleMetChange(val === "" ? null : Number(val));
-              }}
-              placeholder="e.g. 156"
-              className="w-full rounded-md border border-input bg-background px-3 py-2 font-mono text-base tabular-nums text-foreground placeholder:text-muted-foreground/60 transition-colors focus-visible:border-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/25"
-            />
-          </div>
-        </div>
-
-        <div className="flex flex-wrap items-center justify-between gap-3 pt-1">
-          <div className="ml-auto flex items-center gap-2">
-            {(boardPercentage !== null ||
-              metMarks !== null ||
-              prediction !== null) && (
-              <Button
-                type="button"
-                size="sm"
-                variant="ghost"
-                onClick={handleClear}
-                aria-label="Clear scores"
-                title="Clear scores"
-              >
-                <RotateCcw className="size-3.5" aria-hidden="true" />
-              </Button>
-            )}
-            <Button
-              type="submit"
-              size="default"
-              disabled={
-                isLoading || boardPercentage === null || metMarks === null
-              }
-            >
-              {isLoading ? "Predicting..." : "Predict"}
-            </Button>
-          </div>
-        </div>
-
-        {error && (
-          <div
-            role="alert"
-            className="rounded-md border border-destructive/40 bg-destructive/10 px-3 py-2 text-xs text-destructive"
+      <div className="grid gap-6 sm:grid-cols-2">
+        <div className="space-y-2">
+          <label
+            htmlFor="boardPercentage"
+            className="block text-sm font-bold uppercase tracking-widest text-white"
           >
-            {error}
-          </div>
-        )}
-      </form>
+            Board Percentage (PCME or PCsME)
+          </label>
+          <input
+            type="number"
+            id="boardPercentage"
+            name="boardPercentage"
+            autoComplete="off"
+            inputMode="decimal"
+            min="0"
+            max="100"
+            step="0.01"
+            value={boardPercentage ?? ""}
+            onChange={(e) => {
+              const val = e.target.value;
+              handleBoardChange(val === "" ? null : Number(val));
+            }}
+            className="w-full border-4 border-slate-600 bg-slate-900 px-4 py-3 text-xl font-bold text-white transition-all focus-visible:bg-indigo-400 focus-visible:text-slate-950 focus-visible:outline-none placeholder:text-slate-500 focus-visible:placeholder:text-gray-100"
+            placeholder="e.g. 95.5"
+          />
+        </div>
+
+        <div className="space-y-2">
+          <label
+            htmlFor="metMarks"
+            className="block text-sm font-bold uppercase tracking-widest text-white"
+          >
+            MET Marks (out of 240)
+          </label>
+          <input
+            type="number"
+            id="metMarks"
+            name="metMarks"
+            autoComplete="off"
+            inputMode="numeric"
+            min="0"
+            max="240"
+            value={metMarks ?? ""}
+            onChange={(e) => {
+              const val = e.target.value;
+              handleMetChange(val === "" ? null : Number(val));
+            }}
+            className="w-full border-4 border-slate-600 bg-slate-900 px-4 py-3 text-xl font-bold text-white transition-all focus-visible:bg-indigo-400 focus-visible:text-slate-950 focus-visible:outline-none placeholder:text-slate-500 focus-visible:placeholder:text-gray-100"
+            placeholder="e.g. 180"
+          />
+        </div>
+      </div>
+
+      <button
+        onClick={handlePredict}
+        disabled={isLoading || boardPercentage === null || metMarks === null}
+        className="mt-8 w-full touch-manipulation border-4 border-slate-600 bg-indigo-400 px-4 py-4 text-xl font-bold uppercase tracking-widest text-slate-950 transition-all hover:bg-rose-400 hover:border-rose-400 hover:translate-x-0.5 hover:translate-y-0.5 shadow-[8px_8px_0px_#64748b] hover:shadow-none active:translate-x-1 active:translate-y-1 disabled:opacity-50 disabled:cursor-not-allowed disabled:hover:translate-x-0 disabled:hover:translate-y-0 disabled:hover:shadow-[8px_8px_0px_#64748b]"
+      >
+        {isLoading ? "Predicting..." : "Predict Rank"}
+      </button>
+
+      {error && (
+        <div className="mt-6 border-4 border-red-400 bg-red-950/40 p-4 text-center font-bold uppercase tracking-widest text-red-100">
+          ERROR: {error}
+        </div>
+      )}
 
       {prediction && (
-        <div className="space-y-6">
-          <section
-            aria-label="Predicted rank summary"
-            className="rounded-lg border border-border bg-card p-5 sm:p-6"
-          >
-            <p className="text-xs text-muted-foreground">Estimated rank</p>
-            <p className="mt-1 font-display text-5xl font-normal tracking-tight tabular-nums text-foreground sm:text-6xl">
-              {formatRank(prediction.predictedRank)}
+        <div className="mt-10 space-y-8">
+          <div className="border-4 border-rose-400 bg-slate-900 text-white p-6 shadow-[8px_8px_0px_#fb7185]">
+            <p className="text-center text-xl font-bold uppercase tracking-wider sm:text-2xl">
+              Your rank according to last year:
+              <span className="ml-4 text-4xl bg-slate-950 text-yellow-400 px-4 py-2 border-2 border-slate-600 inline-block mt-4 md:mt-0">
+                {predictionRankDisplay !== null && predictionRankDisplay < 100
+                  ? "<100"
+                  : predictionRankDisplay !== null &&
+                      predictionRankDisplay > 50000
+                    ? ">50,000"
+                    : predictionRankDisplay?.toLocaleString()}
+              </span>
             </p>
-            <p className="mt-2.5 font-mono text-xs tabular-nums text-muted-foreground">
-              {boardBand !== null ? `Band ${boardBand}` : "Band —"} · Score{" "}
-              {prediction.avgScore.toFixed(1)}
+            <p className="mt-6 text-center text-sm font-bold uppercase text-slate-300">
+              Note: Estimated from polled 2026 ranks. Branches are compared
+              against 2026 Round 5 cutoffs.
             </p>
-            <p className="mt-3 border-t border-border pt-3 text-xs text-muted-foreground">
-              Estimate from polled 2026 ranks · branches vs 2026 Round 5
-              cutoffs.
-            </p>
-          </section>
+          </div>
 
           <BranchesDisplay attainableBranches={prediction.attainableBranches} />
         </div>
       )}
+
+      <p className="font-bold text-sm uppercase tracking-widest mt-12 mb-0 text-center text-white p-4 border-4 border-dashed border-slate-500/70 bg-slate-900/50">
+        Special thanks to{" "}
+        <a
+          href="https://pranavu.dev/"
+          target="_blank"
+          rel="noopener noreferrer"
+          className="bg-yellow-400 text-slate-950 px-2 py-1 mx-1 hover:bg-rose-400 transition-colors"
+        >
+          Pranav U
+        </a>{" "}
+        for processing and cleaning the data, and for their help in building the
+        predictor!
+      </p>
     </div>
   );
-}
+};
+
+export default Form;

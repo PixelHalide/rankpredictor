@@ -28,24 +28,27 @@ function loadModel() {
   return model;
 }
 
+export function rankFromBandScore(bandScore: number): number {
+  const { coefficients } = loadModel();
+  return Math.round(
+    Math.exp(
+      coefficients.reduce(
+        (sum, coefficient, power) => sum + coefficient * bandScore ** power,
+        0,
+      ),
+    ),
+  );
+}
+
 export function predictMET(
   boardPercentage: number,
   metMarks: number,
 ): PredictionResult {
-  const { coefficients, equating } = loadModel();
-  const rankFromScore = (bandScore: number) =>
-    Math.round(
-      Math.exp(
-        coefficients.reduce(
-          (sum, coefficient, power) => sum + coefficient * bandScore ** power,
-          0,
-        ),
-      ),
-    );
+  const { equating } = loadModel();
   return predictMETRank(
     boardPercentage,
     metMarks,
-    rankFromScore,
+    rankFromBandScore,
     equateMarks(metMarks, equating),
   );
 }

@@ -4,38 +4,37 @@ interface CycleSelectProps {
   selectedCycle?: number | null;
 }
 
-const CYCLES = [
-  { label: "Physics", value: 0 },
-  { label: "Chemistry", value: 1 },
-];
-
 const CycleSelect = ({
   isOpen,
   sendCycle,
   selectedCycle,
 }: CycleSelectProps) => {
-  if (!isOpen) return null;
-
   return (
-    <div className="grid grid-cols-2 gap-1.5">
-      {CYCLES.map(({ label, value }) => {
-        const active = selectedCycle === value;
-        return (
+    <div
+      className={`overflow-hidden w-full transition-all duration-300 ${
+        !isOpen
+          ? "max-h-0 opacity-0 pointer-events-none"
+          : "max-h-24 opacity-100 mb-4"
+      }`}
+    >
+      <div className="grid grid-cols-2 gap-px bg-emerald-400 border-4 border-slate-600">
+        {[
+          { label: "Physics Cycle", value: 0 },
+          { label: "Chemistry Cycle", value: 1 },
+        ].map(({ label, value }) => (
           <button
             key={value}
-            type="button"
             onClick={() => sendCycle(value)}
-            aria-pressed={active}
-            className={`rounded-md border px-3 py-2 text-xs font-medium transition-colors cursor-pointer ${
-              active
-                ? "border-primary bg-primary text-primary-foreground"
-                : "border-border bg-background text-foreground hover:bg-accent"
+            className={`p-3 font-bold uppercase tracking-wide cursor-pointer transition-all text-sm ${
+              selectedCycle === value
+                ? "bg-emerald-400 text-slate-950"
+                : "bg-slate-900 text-white hover:bg-emerald-300 hover:text-slate-950"
             }`}
           >
             {label}
           </button>
-        );
-      })}
+        ))}
+      </div>
     </div>
   );
 };

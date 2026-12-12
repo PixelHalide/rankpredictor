@@ -1,32 +1,12 @@
 import type { Metadata } from "next";
 import { GoogleAnalytics } from "@next/third-parties/google";
 import Script from "next/script";
-import { Newsreader, IBM_Plex_Sans, IBM_Plex_Mono } from "next/font/google";
+import { GeistPixelSquare } from "geist/font/pixel";
+import { GeistMono } from "geist/font/mono";
 import { ThemeProvider } from "next-themes";
 import NavBar from "@/components/Navbar";
 import CookieConsent from "@/components/CookieConsent";
 import "./globals.css";
-
-const newsreader = Newsreader({
-  subsets: ["latin"],
-  style: ["normal", "italic"],
-  variable: "--font-display",
-  display: "swap",
-});
-
-const ibmPlexSans = IBM_Plex_Sans({
-  subsets: ["latin"],
-  weight: ["400", "500", "600", "700"],
-  variable: "--font-sans",
-  display: "swap",
-});
-
-const ibmPlexMono = IBM_Plex_Mono({
-  subsets: ["latin"],
-  weight: ["400", "500", "600"],
-  variable: "--font-mono",
-  display: "swap",
-});
 
 export const metadata: Metadata = {
   title: {
@@ -104,7 +84,7 @@ export default function RootLayout({
   const adsenseClientId = process.env.NEXT_PUBLIC_GOOGLE_ADSENSE_CLIENT_ID;
 
   return (
-    <html lang="en" suppressHydrationWarning>
+    <html lang="en" suppressHydrationWarning style={{ colorScheme: "dark" }}>
       <head>
         <Script id="google-consent-default" strategy="beforeInteractive">
           {`window.dataLayer = window.dataLayer || [];
@@ -122,12 +102,16 @@ gtag('set', 'ads_data_redaction', true);`}
         </Script>
       </head>
       <body
-        className={`${newsreader.variable} ${ibmPlexSans.variable} ${ibmPlexMono.variable} flex min-h-screen flex-col bg-background font-sans text-foreground antialiased selection:bg-primary/15 selection:text-foreground`}
+        className={`antialiased ${GeistPixelSquare.variable} ${GeistMono.variable} font-mono bg-slate-950/90 text-foreground`}
       >
-        <ThemeProvider attribute="class" defaultTheme="light" enableSystem>
+        <ThemeProvider
+          attribute="class"
+          defaultTheme="dark"
+          enableSystem={false}
+        >
           <GoogleAnalytics gaId="G-NQYHBHJ3MX" />
           <NavBar />
-          <div className="flex-1">{children}</div>
+          {children}
           <CookieConsent adsenseClientId={adsenseClientId} />
         </ThemeProvider>
       </body>
